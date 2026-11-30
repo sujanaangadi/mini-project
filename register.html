@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | GateTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .register-container {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .register-card {
+            padding: 30px;
+            border-radius: 16px;
+            background: var(--card, white);
+            box-shadow: 0 5px 25px rgba(0,0,0,.08);
+        }
+
+        .register-card h1,
+        .subtitle {
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        .register-card button {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <a class="nav-brand" href="index.html"><b>🎓 GateTrack</b></a>
+        <small>Team Leader Registration</small>
+    </div>
+</header>
+
+<main class="register-container">
+
+    <section class="register-card">
+
+        <h1>Register Your Team</h1>
+        <p class="subtitle">Only the <b>team leader</b> fills this page.<br>
+            Other members: <a href="join-team.html">Join your team</a></p>
+
+        <form id="registerForm">
+
+            <div class="form-group">
+                <label for="name">Your Name (Team Leader)</label>
+                <input type="text" id="name" required
+                       placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label for="email">College Email</label>
+                <input type="email" id="email" required
+                       placeholder="Enter your college email">
+            </div>
+
+            <div class="form-group">
+                <label for="mobile">Mobile Number</label>
+                <input type="tel" id="mobile" required
+                       pattern="[0-9+ ]{10,15}"
+                       placeholder="Enter your mobile number">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password"
+                       minlength="8" required
+                       placeholder="Minimum 8 characters">
+            </div>
+
+            <div class="form-group">
+                <label for="teamName">Team Theme</label>
+                <input type="text" id="teamName" required
+                       placeholder="Enter team theme">
+            </div>
+
+            <div class="form-group">
+                <label for="teamNumber">Team Number</label>
+                <input type="text" id="teamNumber" required
+                       placeholder="Enter team number">
+            </div>
+
+            <div class="form-group">
+                <label for="division">Department</label>
+                <input type="text" id="division" required
+                       placeholder="Example: CSE">
+            </div>
+
+            <div class="form-group">
+                <label for="projectTitle">Project Title</label>
+                <input type="text" id="projectTitle" required
+                       placeholder="Enter project title">
+            </div>
+
+            <div class="form-group">
+                <label> Team Members </label>
+               
+
+                <div id="memberRows"></div>
+
+                <button type="button" id="addMemberButton" class="btn">
+                    + Add Team Member
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label for="guideId">Select Project Guide</label>
+                <select id="guideId" required>
+                    <option value="">Loading guides...</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn" id="registerButton">
+                Register
+            </button>
+
+            <p id="message" role="status"></p>
+
+        </form>
+
+        <a class="back-link" href="login.html">
+            Already registered? Login
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 GateTrack</p>
+</footer>
+
+<script>
+    const API = "/api/auth";
+
+    const guideSelect = document.getElementById("guideId");
+    const message = document.getElementById("message");
+    const registerButton = document.getElementById("registerButton");
+
+    // ----- Other team members (up to 4, so the team has 5 with you) -----
+    const memberRows = document.getElementById("memberRows");
+    const addMemberButton = document.getElementById("addMemberButton");
+
+    function addMemberRow() {
+        if (memberRows.children.length >= 4) {
+            addMemberButton.disabled = true;
+            return;
+        }
+
+        const row = document.createElement("div");
+        row.className = "member-row";
+        row.innerHTML =
+            '<input type="text" class="member-name" ' +
+            'placeholder="Member full name">' +
+            '<input type="email" class="member-email" ' +
+            'placeholder="Member college email">';
+
+        memberRows.appendChild(row);
+
+        if (memberRows.children.length >= 4) {
+            addMemberButton.disabled = true;
+        }
+    }
+
+    function getMembers() {
+        return Array.from(memberRows.children)
+            .map(row => ({
+                name: row.querySelector(".member-name").value.trim(),
+                email: row.querySelector(".member-email").value.trim()
+            }))
+            .filter(member => member.name || member.email);
+    }
+
+    addMemberButton.addEventListener("click", addMemberRow);
+    addMemberRow();
+    addMemberRow();
+
+    // Load guides from MySQL through the backend
+    async function loadGuides() {
+        guideSelect.innerHTML =
+            '<option value="">Loading guides...</option>';
+
+        try {
+            const response = await fetch(`${API}/guides`);
+            const guides = await response.json();
+
+            if (!response.ok) {
+                throw new Error(guides.message || "Could not load guides");
+            }
+
+            guideSelect.innerHTML =
+                '<option value="">Select your guide</option>';
+
+            if (!Array.isArray(guides) || guides.length === 0) {
+                guideSelect.innerHTML =
+                    '<option value="">No guides available</option>';
+                return;
+            }
+
+            guides.forEach(guide => {
+                const option = document.createElement("option");
+                option.value = guide.id;
+                option.textContent = guide.name;
+                guideSelect.appendChild(option);
+            });
+
+        } catch (error) {
+            guideSelect.innerHTML =
+                '<option value="">Unable to load guides</option>';
+            message.textContent = error.message;
+            message.style.color = "red";
+        }
+    }
+
+    // Register student through MySQL backend
+    document.getElementById("registerForm")
+        .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        if (!guideSelect.value) {
+            message.textContent = "Please select an available guide.";
+            message.style.color = "red";
+            return;
+        }
+
+        const incomplete = getMembers().some(
+            member => !member.name || !member.email
+        );
+
+        if (incomplete) {
+            message.textContent =
+                "Each team member needs both a name and a college email.";
+            message.style.color = "red";
+            return;
+        }
+
+        const student = {
+            name: document.getElementById("name").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            password: document.getElementById("password").value,
+            teamName: document.getElementById("teamName").value.trim(),
+            teamNumber: document.getElementById("teamNumber").value.trim(),
+            division: document.getElementById("division").value.trim(),
+            projectTitle: document.getElementById("projectTitle").value.trim(),
+            guideId: guideSelect.value,
+            mobile: document.getElementById("mobile").value.trim(),
+            members: getMembers()
+        };
+
+        registerButton.disabled = true;
+        message.textContent = "Registering...";
+        message.style.color = "blue";
+
+        try {
+            const response = await fetch(`${API}/register`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(student)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Registration failed");
+            }
+
+            message.textContent =
+                "Team created! Tell your members to use \"Join your team\". Redirecting to login...";
+            message.style.color = "green";
+
+            document.getElementById("registerForm").reset();
+
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 3500);
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.style.color = "red";
+        } finally {
+            registerButton.disabled = false;
+        }
+    });
+
+    loadGuides();
+</script>
+
+</body>
+</html>

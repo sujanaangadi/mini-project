@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="default" data-lh="normal" data-ls="normal">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard | GateTrack</title>
+<style>
+/* =====================================================
+   GateTrack – Student dashboard
+   All sizes use rem so the "Text size" control scales everything.
+   Themes (light / dark / high contrast) are plain CSS variables.
+   ===================================================== */
+:root{
+  --bg:#f4f6f9;--card:#fff;--ink:#16213a;--mut:#566176;--line:#dde3ec;--line2:#eef1f6;
+  --brand:#0b6e8a;--btn:#0b6e8a;--btn-ink:#fff;--btn-hover:#095a73;
+  --side:#0b2540;--side2:#08192c;--side-ink:#e6edf5;--side-mut:#9fb2c8;--side-on:#17406a;
+  --ok:#0f7a52;--ok-bg:#e0f4ea;--warn:#b45309;--warn-bg:#fdecd3;--prog:#1d5fa8;--prog-bg:#e2edfa;--none:#566176;--none-bg:#eceff4;
+  --focus:#1d4ed8;--shadow:0 1px 2px rgba(16,33,58,.06),0 4px 14px rgba(16,33,58,.06);--shadow-hi:0 8px 28px rgba(16,33,58,.16);
+  --hero1:#0b2540;--hero2:#0b6e8a;--hero-ink:#fff;--hero-mut:#cfe3ee;--bd:1px;
+}
+html[data-theme="dark"]{
+  --bg:#0c1420;--card:#142032;--ink:#e8eef6;--mut:#a5b3c6;--line:#27374d;--line2:#1d2b40;
+  --brand:#5cc8e2;--btn:#0e7c9a;--btn-ink:#fff;--btn-hover:#1291b3;
+  --side:#08111d;--side2:#060d17;--side-on:#16365a;
+  --ok:#5fdca0;--ok-bg:rgba(95,220,160,.14);--warn:#fbbf5a;--warn-bg:rgba(251,191,90,.14);--prog:#8bbcff;--prog-bg:rgba(139,188,255,.14);--none:#a5b3c6;--none-bg:#1e2c40;
+  --focus:#7db4ff;--shadow:0 1px 2px rgba(0,0,0,.4);--shadow-hi:0 8px 28px rgba(0,0,0,.5);
+  --hero1:#0f2d4d;--hero2:#0e6c88;
+}
+html[data-theme="contrast"]{
+  --bg:#000;--card:#000;--ink:#fff;--mut:#fff;--line:#fff;--line2:#fff;
+  --brand:#ffe14d;--btn:#ffe14d;--btn-ink:#000;--btn-hover:#fff;
+  --side:#000;--side2:#000;--side-ink:#fff;--side-mut:#fff;--side-on:#333;
+  --ok:#5dff9e;--ok-bg:#000;--warn:#ffb84d;--warn-bg:#000;--prog:#8fc4ff;--prog-bg:#000;--none:#fff;--none-bg:#000;
+  --focus:#ffe14d;--shadow:none;--shadow-hi:none;
+  --hero1:#000;--hero2:#000;--hero-mut:#fff;--bd:2px;
+}
+*{box-sizing:border-box}
+html{font-size:16px}
+html,body{height:100%;margin:0}
+body{font:400 .9375rem/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+a{color:var(--brand)}
+h1,h2,h3,h4,h5,h6,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+
+.skip{position:fixed;left:.75rem;top:-4rem;z-index:100;background:var(--btn);color:var(--btn-ink);padding:.6rem 1rem;border-radius:8px;font-weight:600;text-decoration:none;transition:top .15s}
+.skip:focus{top:.75rem}
+
+.app{display:flex;height:100%}
+
+/* ---------- Sidebar ---------- */
+aside{width:17.5rem;flex:none;background:linear-gradient(180deg,var(--side),var(--side2));color:var(--side-ink);display:flex;flex-direction:column;gap:.9rem;padding:1.1rem .9rem;overflow-y:auto;border-right:var(--bd) solid transparent}
+html[data-theme="contrast"] aside{border-right-color:#fff}
+.brand{display:flex;align-items:center;gap:.65rem;padding:.1rem .35rem .3rem}
+.brand a{display:flex;align-items:center;gap:.65rem;text-decoration:none;color:#fff;font-weight:700;font-size:1.1rem;letter-spacing:.01em}
+.mark{width:2.25rem;height:2.25rem;border-radius:.6rem;background:linear-gradient(135deg,#12b3d6,#0b6e8a);display:grid;place-items:center;color:#fff}
+.mark .ic{width:1.3rem;height:1.3rem}
+.team-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:.8rem;padding:.8rem .9rem;font-size:.8rem}
+.team-card b{display:block;font-size:.95rem;color:#fff}
+.team-card span{display:block;color:var(--side-mut);margin:.15rem 0 .55rem;overflow-wrap:anywhere}
+.bar{height:.4rem;border-radius:1rem;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;background:#45d0d8;border-radius:1rem;width:0;transition:width .5s}
+.team-card small{display:block;margin-top:.45rem;color:var(--side-mut);font-size:.78rem}
+.lbl{display:flex;justify-content:space-between;align-items:center;font-size:.68rem;letter-spacing:.09em;color:var(--side-mut);font-weight:700;margin:.3rem .35rem 0;text-transform:uppercase}
+.badge{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:.4rem;padding:.05rem .5rem;font-size:.7rem;letter-spacing:0}
+.sbox{position:relative}
+.sbox .ic{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);width:1rem;height:1rem;color:var(--side-mut)}
+#search{width:100%;padding:.5rem .7rem .5rem 2.1rem;border-radius:.55rem;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font-size:.82rem}
+#search::placeholder{color:var(--side-mut)}
+aside :focus-visible{outline-color:#8fe3f5}
+nav{display:flex;flex-direction:column;gap:.1rem}
+.nv{display:flex;align-items:center;gap:.65rem;padding:.5rem .6rem;border-radius:.55rem;text-decoration:none;font-size:.86rem;color:var(--side-ink);border-left:3px solid transparent}
+.nv:hover{background:rgba(255,255,255,.08)}
+.nv.on{background:var(--side-on);font-weight:600;border-left-color:#45d0d8}
+html[data-theme="contrast"] .nv.on{outline:2px solid #fff}
+.nv .tag{width:1.7rem;flex:none;font-weight:700;font-size:.74rem;color:var(--side-mut);display:grid;place-items:center}
+.nv .tag .ic{width:1.1rem;height:1.1rem}
+.nv.on .tag{color:#fff}
+.nv .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:.55rem;height:.55rem;border-radius:50%;border:2px solid #7f93ab;flex:none}
+.dot.ok{background:#35d49b;border-color:#35d49b}.dot.prog{background:#f5b942;border-color:#f5b942}.dot.warn{background:#ff7a59;border-color:#ff7a59}
+.none-found{font-size:.8rem;color:var(--side-mut);padding:.4rem .6rem}
+.foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.14);padding-top:.6rem}
+.foot button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:.65rem;cursor:pointer;padding:.5rem .6rem;border-radius:.55rem;font-size:.86rem;color:#ffc2c2}
+.foot button:hover{background:rgba(255,255,255,.08)}
+.foot button:focus-visible{outline:3px solid #8fe3f5;outline-offset:2px}
+
+/* ---------- Main + top bar ---------- */
+main{flex:1;min-width:0;overflow-y:auto;outline:none}
+.top{display:flex;align-items:center;gap:.8rem;padding:.7rem 1.5rem;background:var(--card);border-bottom:var(--bd) solid var(--line);position:sticky;top:0;z-index:5;color:var(--mut);font-size:.875rem;min-height:3.8rem}
+.top .year{font-weight:600;color:var(--ink);white-space:nowrap}
+.top .sep{width:1px;height:1.4rem;background:var(--line)}
+.top .crumb{margin-left:auto;font-size:.84rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top .crumb b{color:var(--ink);font-weight:600}
+.burger{display:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:.55rem;width:2.4rem;height:2.4rem;place-items:center;cursor:pointer;padding:0}
+.wrap2{position:relative;flex:none}
+.hb{width:2.5rem;height:2.5rem;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;transition:box-shadow .2s,border-color .2s}
+.hb:hover{border-color:var(--brand);box-shadow:0 2px 10px rgba(11,110,138,.22)}
+.hb .ic{width:1.5rem;height:1.5rem}
+.hb[aria-expanded="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.hb.av{border:0;background:linear-gradient(135deg,#0b2540,#0b6e8a);color:#fff;font-weight:700;font-size:1rem}
+html[data-theme="contrast"] .hb.av{background:#000;border:2px solid #fff}
+
+/* ---------- Pop-ups ---------- */
+.pop{display:none;position:absolute;right:0;top:calc(100% + .6rem);width:19rem;max-width:calc(100vw - 1.5rem);background:var(--card);border:var(--bd) solid var(--line);border-radius:.9rem;box-shadow:var(--shadow-hi);padding:1rem;z-index:30;color:var(--ink);font-size:.9rem}
+html[data-theme="contrast"] .pop{border-width:2px}
+.pop.show{display:block;animation:rise .18s ease both}
+.pf{display:flex;gap:.8rem;align-items:center;margin-bottom:.6rem}
+.pf .big{width:2.9rem;height:2.9rem;border-radius:50%;background:linear-gradient(135deg,#0b2540,#0b6e8a);color:#fff;font-weight:700;font-size:1.15rem;display:grid;place-items:center;flex:none}
+.pf small{display:block;color:var(--mut);overflow-wrap:anywhere}
+.pop .pl{display:flex;align-items:center;gap:.6rem;padding:.55rem .5rem;border-radius:.5rem;text-decoration:none;color:var(--ink);cursor:pointer;border:0;background:none;text-align:left;width:100%}
+.pop .pl:hover{background:var(--line2)}.pop .out{color:#c0152f}
+html[data-theme="dark"] .pop .out{color:#ff8a8a}
+
+/* ---------- Accessibility panel ---------- */
+.pop.a11y{width:23rem;max-height:calc(100vh - 5.5rem);overflow-y:auto;padding:0}
+.a11y-h{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.1rem;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1;border-radius:.9rem .9rem 0 0}
+.a11y-h h2{font-size:1.05rem;display:flex;align-items:center;gap:.5rem}
+.x{border:0;background:none;cursor:pointer;width:2rem;height:2rem;border-radius:.5rem;font-size:1.3rem;line-height:1;color:var(--mut)}
+.x:hover{background:var(--line2);color:var(--ink)}
+.a11y-b{padding:.4rem 1.1rem 1rem}
+.grp{padding:.75rem 0;border-bottom:1px solid var(--line2)}
+.grp:last-of-type{border-bottom:0}
+.grp>.gl{display:block;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:.5rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.4rem 0;cursor:pointer}
+.row small{display:block;color:var(--mut);font-size:.76rem;line-height:1.3}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.25rem;background:var(--line2);padding:.2rem;border-radius:.6rem}
+html[data-theme="contrast"] .seg{background:#000;border:1px solid #fff}
+.seg button{border:0;background:none;padding:.42rem .3rem;border-radius:.45rem;font-size:.8rem;font-weight:600;cursor:pointer;color:var(--ink);white-space:nowrap}
+.seg button:hover{background:var(--card)}
+.seg button[aria-checked="true"]{background:var(--btn);color:var(--btn-ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.size{display:flex;align-items:center;gap:.5rem}
+.size output{flex:1;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.sm{border:1px solid var(--line);background:var(--card);border-radius:.5rem;padding:.4rem .75rem;font-size:.82rem;font-weight:600;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:.4rem;justify-content:center}
+.sm:hover{border-color:var(--brand);background:var(--line2)}
+.sm.sq{width:2.6rem;padding:.4rem 0}
+.sm.pri{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.sm.pri:hover{background:var(--btn-hover)}
+.sm.full{width:100%}
+input.sw{appearance:none;-webkit-appearance:none;flex:none;width:2.5rem;height:1.4rem;border-radius:1rem;background:#9aa6b8;position:relative;cursor:pointer;margin:0;transition:background .2s;border:0}
+input.sw::after{content:"";position:absolute;left:.2rem;top:.2rem;width:1rem;height:1rem;border-radius:50%;background:#fff;transition:transform .2s}
+input.sw:checked{background:var(--btn)}
+html[data-theme="contrast"] input.sw{background:#000;border:2px solid #fff}
+html[data-theme="contrast"] input.sw:checked{background:#ffe14d}
+html[data-theme="contrast"] input.sw:checked::after{background:#000}
+input.sw:checked::after{transform:translateX(1.1rem)}
+.a11y-f{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem}
+.hint{font-size:.74rem;color:var(--mut);margin-top:.7rem;text-align:center}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:.3rem;padding:0 .3rem;font:inherit;font-size:.72rem}
+
+/* ---------- Page content ---------- */
+#view{max-width:68rem;margin:0 auto;padding:1.6rem 1.5rem 3rem}
+#view>*{animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pt{font-size:1.6rem;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.pt+p{margin:.3rem 0 1.2rem;color:var(--mut)}
+h2{font-size:1.15rem;font-weight:700;margin:2rem 0 .2rem}
+h2+p{margin:0 0 .9rem;color:var(--mut);font-size:.88rem}
+.muted{color:var(--mut);font-size:.86rem}
+
+.hero{background:linear-gradient(120deg,var(--hero1),var(--hero2));color:var(--hero-ink);border-radius:1rem;padding:1.7rem 1.8rem;display:flex;gap:1.5rem;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;border:var(--bd) solid transparent}
+html[data-theme="contrast"] .hero{border-color:#fff}
+.eyebrow{display:inline-block;border:1px solid rgba(255,255,255,.4);border-radius:2rem;padding:.12rem .8rem;font-size:.72rem;letter-spacing:.06em;font-weight:600;text-transform:uppercase}
+.hero h1{margin:.8rem 0 .3rem;font-size:1.75rem;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.hero p{color:var(--hero-mut);font-size:.92rem}
+.hero-side{min-width:15rem;flex:0 1 20rem}
+.hero-side .bar{height:.55rem;margin:.45rem 0 1rem}
+.hero-side b{font-size:.88rem;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:#fff;color:#0b4a5e;text-decoration:none;border-radius:.55rem;padding:.55rem 1rem;font-weight:600;font-size:.86rem;border:0;cursor:pointer}
+.btn:hover{background:#e9f4f8}
+.btn.dark{background:var(--btn);color:var(--btn-ink)}
+.btn.dark:hover{background:var(--btn-hover)}
+html[data-theme="contrast"] .btn{background:#ffe14d;color:#000}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin-top:1.1rem}
+.stat,.card,.gc,.tile{background:var(--card);border:var(--bd) solid var(--line);border-radius:.85rem;box-shadow:var(--shadow)}
+.stat{padding:1rem 1.1rem;display:flex;align-items:center;gap:.9rem}
+.sic{width:2.8rem;height:2.8rem;border-radius:.7rem;display:grid;place-items:center;flex:none}
+.sic .ic{width:1.35rem;height:1.35rem}
+.sic.a{background:var(--prog-bg);color:var(--prog)}.sic.b{background:var(--ok-bg);color:var(--ok)}.sic.c{background:var(--warn-bg);color:var(--warn)}
+html[data-theme="contrast"] .sic{border:2px solid #fff}
+.stat b{display:block;font-size:1.55rem;line-height:1.1;font-weight:700}
+.stat span.t{font-size:.82rem;color:var(--mut)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1rem}
+.tile{display:flex;flex-direction:column;gap:.35rem;padding:1.1rem;text-decoration:none;color:var(--ink);transition:transform .18s,box-shadow .18s,border-color .18s;position:relative}
+.tile:hover{transform:translateY(-3px);box-shadow:var(--shadow-hi);border-color:var(--brand)}
+.tile .sic{margin-bottom:.45rem;background:var(--line2);color:var(--brand)}
+.tile b{font-size:.98rem;font-weight:600}
+.tile small{color:var(--mut);font-size:.8rem;line-height:1.35}
+.tile .go{position:absolute;right:1rem;top:1.1rem;color:var(--mut);width:1rem;height:1rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:1rem}
+.gc{display:flex;flex-direction:column;gap:.5rem;padding:1rem 1.1rem 1rem;text-decoration:none;color:var(--ink);border-top:4px solid var(--ac,var(--brand));transition:transform .18s,box-shadow .18s}
+.gc:hover{transform:translateY(-3px);box-shadow:var(--shadow-hi)}
+.gc-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.gid{background:var(--ac,var(--brand));color:#fff;border-radius:.4rem;padding:.1rem .6rem;font-size:.78rem;font-weight:700}
+html[data-theme="contrast"] .gid{background:#000;color:#fff;border:2px solid #fff}
+.gc h3{font-size:1rem;font-weight:600;line-height:1.3}
+.gc p{font-size:.82rem;color:var(--mut)}
+.gc .gn{font-size:.68rem;letter-spacing:.08em;font-weight:700;color:var(--mut);text-transform:uppercase}
+
+.pill{display:inline-flex;align-items:center;gap:.4rem;font-size:.74rem;font-weight:600;border-radius:2rem;padding:.14rem .65rem;white-space:nowrap;border:1px solid transparent}
+.pill::before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.prog{background:var(--prog-bg);color:var(--prog)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.none{background:var(--none-bg);color:var(--none)}
+html[data-theme="contrast"] .pill{border-color:currentColor}
+
+.card{padding:1.15rem 1.25rem;margin-bottom:1rem}
+.card h6{font-size:.7rem;letter-spacing:.09em;color:var(--brand);text-transform:uppercase;font-weight:700;margin-bottom:.55rem}
+.card p{margin:.3rem 0;font-size:.92rem;overflow-wrap:anywhere}
+.card ul{margin:.3rem 0;padding-left:1.2rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem}
+.two .card{margin:0}
+.person{display:flex;gap:.75rem;align-items:flex-start;padding:.5rem 0;border-bottom:1px solid var(--line2)}
+.person:last-child{border-bottom:0}
+.av2{width:2.3rem;height:2.3rem;border-radius:50%;background:var(--line2);color:var(--brand);font-weight:700;display:grid;place-items:center;flex:none;font-size:.9rem}
+html[data-theme="contrast"] .av2{border:2px solid #fff}
+.person b{display:block;font-size:.93rem}.person span.e{display:block;font-size:.84rem;color:var(--mut);overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:7.5rem 1fr;gap:.35rem .8rem;font-size:.9rem}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+
+.gh{border-radius:1rem;padding:1.5rem 1.6rem;color:#fff;margin-bottom:1rem;border:var(--bd) solid transparent}
+html[data-theme="contrast"] .gh{background:#000!important;border-color:#fff}
+.gh h1{margin:.7rem 0 .4rem;font-size:1.5rem;line-height:1.25}
+.gh div{color:rgba(255,255,255,.9);font-size:.92rem}
+
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{text-align:left;padding:.65rem .55rem;border-bottom:1px solid var(--line2);vertical-align:top}
+th{color:var(--mut);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;border-bottom:1px solid var(--line)}
+.file{display:flex;align-items:center;gap:.5rem;margin:.3rem 0;color:var(--brand);cursor:pointer;overflow-wrap:anywhere;text-decoration:none}
+.file:hover{text-decoration:underline}
+.crit{display:flex;align-items:center;gap:.7rem;font-size:.86rem;margin:.4rem 0}.crit span{width:7rem}
+.cb{flex:1;height:.5rem;background:var(--line2);border-radius:1rem;overflow:hidden}.cb i{display:block;height:100%;background:var(--brand)}
+.score{font-size:1.6rem;font-weight:700}
+
+/* chart */
+.gl{stroke:var(--line)}.gt{fill:var(--mut)}.gv{fill:var(--ink)}.gb{fill:var(--line)}
+.bar-ok{fill:var(--ok)}.bar-warn{fill:var(--warn)}
+html[data-theme="contrast"] .bar-ok,html[data-theme="contrast"] .bar-warn{stroke:#fff;stroke-width:2}
+
+/* ---------- Accessibility modes ---------- */
+html[data-font="readable"] body,html[data-font="readable"] button,html[data-font="readable"] input{font-family:Verdana,Tahoma,"Segoe UI",sans-serif}
+html[data-font="dyslexia"] body,html[data-font="dyslexia"] button,html[data-font="dyslexia"] input{font-family:"Comic Sans MS","Comic Neue","Trebuchet MS",Verdana,sans-serif}
+html[data-font="dyslexia"] body{letter-spacing:.03em;word-spacing:.1em}
+html[data-lh="relaxed"] body *{line-height:1.75}
+html[data-lh="loose"] body *{line-height:2.1}
+html[data-ls="wide"] body{letter-spacing:.06em;word-spacing:.14em}
+html.ul a{text-decoration:underline!important;text-underline-offset:.18em}
+html[data-theme="contrast"] a{text-decoration:underline}
+html.focus :focus-visible{outline:4px solid #ffbf00!important;outline-offset:3px!important;box-shadow:0 0 0 7px #000!important;border-radius:4px}
+html.cur,html.cur *{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24'><path d='M5 3l14 8-6 2 4 7-3 1.5-4-7-5 4z' fill='black' stroke='white' stroke-width='1.4' stroke-linejoin='round'/></svg>") 6 4,auto!important}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+#ruler{position:fixed;left:0;right:0;height:2.6rem;top:40%;pointer-events:none;z-index:90;box-shadow:0 0 0 100vmax rgba(0,0,0,.42);border-top:2px solid #ffbf00;border-bottom:2px solid #ffbf00;display:none}
+html.ruler #ruler{display:block}
+
+/* ---------- Responsive ---------- */
+.scrim{display:none;position:fixed;inset:0;background:rgba(8,20,36,.5);z-index:15}
+@media(max-width:60rem){
+  aside{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%);visibility:hidden;transition:transform .22s,visibility .22s;box-shadow:6px 0 28px rgba(0,0,0,.3);max-width:85vw}
+  aside.open{transform:none;visibility:visible}
+  .scrim.show{display:block}
+  .burger{display:grid}
+}
+@media(max-width:40rem){
+  .top{padding:.6rem 1rem;gap:.55rem}.top .crumb,.top .sep{display:none}.top .year{font-size:.8rem}
+  #view{padding:1.1rem 1rem 2.5rem}
+  .hero{padding:1.3rem}.hero h1{font-size:1.45rem}
+  .pop.a11y{position:fixed;right:.75rem;left:.75rem;top:4.2rem;width:auto;max-width:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+  <!-- Universal access: circle, head, outstretched arms, body and legs -->
+  <symbol id="i-a11y" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7.2" r="1.3" fill="currentColor" stroke="none"/><path d="M6.8 10.2c3.4 1 6.6 1 10.4 0"/><path d="M12 10.8v3.4"/><path d="M9.2 18.3 12 14.2l2.8 4.1"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to main content</a>
+<div class="scrim" id="scrim"></div>
+<div id="ruler" aria-hidden="true"></div>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+
+<div class="app">
+  <aside id="side" aria-label="Dashboard sidebar">
+    <div class="brand"><a href="index.html"><span class="mark"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg></span>GateTrack</a></div>
+    <div class="team-card">
+      <b id="sTeam">Team</b><span id="sProject">Loading…</span>
+      <div class="bar" role="progressbar" aria-label="Gate completion" aria-valuemin="0" aria-valuemax="100" id="sBarWrap"><i id="sBar"></i></div>
+      <small id="sProg"></small><small id="sGuide"></small>
+    </div>
+    <div class="lbl">Project portfolio <span class="badge" id="sDiv">—</span></div>
+    <div class="sbox"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search" type="search" placeholder="Find a gate or section…  ( / )" aria-label="Find a gate or section" autocomplete="off"></div>
+    <nav id="nav" aria-label="Dashboard sections"></nav>
+    <div class="foot"><button type="button" id="logout"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg>Logout</button></div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <header class="top" id="hd">
+      <button class="burger" id="menu" type="button" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <span class="year">Academic Year 2026–27</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span id="crumb" class="crumb">Overview</span>
+
+      <div class="wrap2">
+        <button class="hb" id="a11yBtn" type="button" aria-label="Accessibility options" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11yPop" title="Accessibility options (Alt + A)"><svg class="ic" aria-hidden="true"><use href="#i-a11y"/></svg></button>
+        <div class="pop a11y" id="a11yPop" role="dialog" aria-labelledby="a11yTitle">
+          <div class="a11y-h"><h2 id="a11yTitle" style="margin:0"><svg class="ic" aria-hidden="true" style="color:var(--brand)"><use href="#i-a11y"/></svg>Accessibility</h2>
+            <button class="x" id="a11yClose" type="button" aria-label="Close accessibility options">×</button></div>
+          <div class="a11y-b">
+            <div class="grp"><span class="gl" id="gSize">Text size</span>
+              <div class="size" role="group" aria-labelledby="gSize">
+                <button class="sm sq" id="tsm" type="button" aria-label="Smaller text">A−</button>
+                <output id="sizeOut" aria-live="polite">100%</output>
+                <button class="sm sq" id="tpl" type="button" aria-label="Larger text">A+</button>
+              </div></div>
+            <div class="grp"><span class="gl" id="gTheme">Colour theme</span>
+              <div class="seg" role="radiogroup" aria-labelledby="gTheme">
+                <button type="button" role="radio" data-k="theme" data-v="light">Light</button>
+                <button type="button" role="radio" data-k="theme" data-v="dark">Dark</button>
+                <button type="button" role="radio" data-k="theme" data-v="contrast">High contrast</button>
+              </div></div>
+            <div class="grp"><span class="gl" id="gFont">Font</span>
+              <div class="seg" role="radiogroup" aria-labelledby="gFont">
+                <button type="button" role="radio" data-k="font" data-v="default">Default</button>
+                <button type="button" role="radio" data-k="font" data-v="readable">Readable</button>
+                <button type="button" role="radio" data-k="font" data-v="dyslexia">Dyslexia-friendly</button>
+              </div></div>
+            <div class="grp"><span class="gl" id="gLh">Line spacing</span>
+              <div class="seg" role="radiogroup" aria-labelledby="gLh">
+                <button type="button" role="radio" data-k="lh" data-v="normal">Normal</button>
+                <button type="button" role="radio" data-k="lh" data-v="relaxed">Relaxed</button>
+                <button type="button" role="radio" data-k="lh" data-v="loose">Loose</button>
+              </div></div>
+            <div class="grp"><span class="gl" id="gLs">Letter spacing</span>
+              <div class="seg" role="radiogroup" aria-labelledby="gLs">
+                <button type="button" role="radio" data-k="ls" data-v="normal">Normal</button>
+                <button type="button" role="radio" data-k="ls" data-v="wide">Wide</button>
+              </div></div>
+            <div class="grp"><span class="gl">Reading and navigation</span>
+              <label class="row"><span>Underline links</span><input class="sw" type="checkbox" role="switch" data-t="ul"></label>
+              <label class="row"><span>Strong focus outline<small>Clear highlight when using the keyboard</small></span><input class="sw" type="checkbox" role="switch" data-t="focus"></label>
+              <label class="row"><span>Large cursor</span><input class="sw" type="checkbox" role="switch" data-t="cur"></label>
+              <label class="row"><span>Reading ruler<small>Highlights the line under your pointer</small></span><input class="sw" type="checkbox" role="switch" data-t="ruler"></label>
+              <label class="row"><span>Reduce animations</span><input class="sw" type="checkbox" role="switch" data-t="rm"></label></div>
+            <div class="grp"><span class="gl">Listen</span>
+              <button class="sm full" id="readBtn" type="button"><svg class="ic" aria-hidden="true" style="width:1rem;height:1rem"><use href="#i-speaker"/></svg><span id="readTxt">Read this page aloud</span></button></div>
+            <div class="a11y-f"><button class="sm full" id="a11yReset" type="button"><svg class="ic" aria-hidden="true" style="width:1rem;height:1rem"><use href="#i-reset"/></svg>Reset to default</button>
+              <button class="sm pri full" id="a11yDone" type="button">Done</button></div>
+            <p class="hint">Settings are saved on this device. Shortcut: <kbd>Alt</kbd> + <kbd>A</kbd></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap2"><button class="hb av" id="profBtn" type="button" aria-label="Student profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profPop" title="Profile">S</button>
+        <div class="pop" id="profPop" role="dialog" aria-label="Student profile"></div></div>
+    </header>
+    <div id="view"><p class="muted">Loading your dashboard…</p></div>
+  </main>
+</div>
+
+<script>
+// ---------- Login check ----------
+const token = sessionStorage.getItem("token");
+let user = {};
+try { user = JSON.parse(sessionStorage.getItem("user") || "{}"); } catch (e) {}
+
+if (!token || user.role !== "student") {
+    if (token) alert("Access denied. Student account required.");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    location.replace("index.html");
+    throw new Error("Not logged in");
+}
+
+document.getElementById("logout").onclick = function () {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    location.href = "index.html";
+};
+
+// ---------- Gates ----------
+const PALETTE = [["#2563a8", "#e4edf8"], ["#0f7c8c", "#e0f3f5"], ["#4a5fa8", "#e8ebf7"], ["#2f7f5f", "#e3f3ec"], ["#a8681f", "#f7ecdd"], ["#5b4b8a", "#ebe7f4"], ["#3d6f8e", "#e3eef4"], ["#7a5a2e", "#f3ece1"]];
+let GATES = [];   // loaded from server/gates.json: [id, title, accent, background, description, requirements, rubric]
+const CRIT = { technicalScore: "Technical", innovationScore: "Innovation", presentationScore: "Presentation", documentationScore: "Documentation", teamworkScore: "Teamwork" };
+const CHIP = { none: "Not started", prog: "In progress", ok: "Complete", warn: "Action needed" };
+
+let team = {}, guide = {}, student = {}, members = [], reviewers = [], subs = [], G = [];
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const I = n => '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
+const initial = s => esc(String(s || "?").trim().charAt(0).toUpperCase());
+const pill = k => '<span class="pill ' + k + '">' + CHIP[k] + "</span>";
+
+function gateInfo(id) {
+    const list = subs.filter(s => s.gate === id).sort((a, b) => b.version - a.version);
+    const s = list[0];
+    if (!s) return { id, list, s: null, k: "none", label: "Not started" };
+    if (s.status === "pending") return { id, list, s, k: "prog", label: "Waiting for guide review" };
+    if (s.status === "correction") return { id, list, s, k: "warn", label: "Correction required by guide" };
+    if (s.review_status === "approved") return { id, list, s, k: "ok", label: "Approved by guide and reviewer" };
+    if (s.review_status === "correction") return { id, list, s, k: "warn", label: "Reviewer asks for improvement" };
+    return { id, list, s, k: "prog", label: "Approved by guide, waiting for reviewer" };
+}
+
+// ---------- Sidebar ----------
+function navItems() {
+    const done = G.filter(x => x.k === "ok").length;
+    return [
+        { grp: "", key: "overview", ico: "grid", nm: "Overview", kw: "overview home summary" },
+        { grp: "", key: "team", ico: "users", nm: "Team details", kw: "team details members guide student roles" },
+        { grp: "", key: "progress", ico: "chart", nm: "Overall progress", kw: "overall progress marks graph chart score observation reviewer" },
+        { grp: "Gate journey · " + done + "/" + GATES.length + " done" }
+    ].concat(GATES.map((g, i) => ({
+        grp: "", key: g[0], tag: g[0], nm: g[1], k: G[i].k,
+        kw: g[0] + " gate " + g[1] + " " + G[i].label + " " + CHIP[G[i].k]
+    }))).concat([
+        { grp: "Quick links" },
+        { href: "student-submit.html", ico: "upload", nm: "Submit project", kw: "submit upload document" },
+        { href: "student-progress.html", ico: "trend", nm: "View progress", kw: "progress history" },
+        { href: "student-messages.html", ico: "msg", nm: "Messages and corrections", kw: "messages corrections comments feedback" }
+    ]);
+}
+
+function drawNav() {
+    const q = document.getElementById("search").value.trim().toLowerCase();
+    const cur = (location.hash || "#overview").slice(1);
+    let html = "", pending = "", shown = 0;
+
+    navItems().forEach(it => {
+        if (it.grp !== undefined && it.nm === undefined) { pending = it.grp ? '<div class="lbl">' + esc(it.grp) + "</div>" : ""; return; }
+        if (q && (it.nm + " " + it.kw).toLowerCase().indexOf(q) < 0) return;
+        if (pending) { html += pending; pending = ""; }
+        shown++;
+        const on = !it.href && it.key === cur;
+        html += '<a class="nv' + (on ? " on" : "") + '"' + (on ? ' aria-current="page"' : "") + ' href="' + (it.href || "#" + it.key) + '">' +
+            '<span class="tag">' + (it.ico ? I(it.ico) : esc(it.tag)) + '</span><span class="nm">' + esc(it.nm) + "</span>" +
+            (it.k ? '<span class="dot ' + it.k + '" title="' + esc(CHIP[it.k]) + '"></span><span class="sr">' + esc(CHIP[it.k]) + "</span>" : "") + "</a>";
+    });
+
+    document.getElementById("nav").innerHTML = shown ? html : '<div class="none-found">No matching gate or section</div>';
+}
+
+const searchBox = document.getElementById("search");
+searchBox.addEventListener("input", drawNav);
+searchBox.addEventListener("keydown", e => {
+    if (e.key === "Enter") { const a = document.querySelector("#nav .nv"); if (a) a.click(); }
+    if (e.key === "Escape") { searchBox.value = ""; drawNav(); searchBox.blur(); }
+});
+document.addEventListener("keydown", e => {
+    const t = e.target, typing = t && (t.tagName === "INPUT" && t.type !== "checkbox" || t.tagName === "TEXTAREA");
+    if (e.key === "/" && !typing) { e.preventDefault(); if (window.innerWidth <= 960) sideOpen(true); searchBox.focus(); }
+});
+function sideOpen(on) {
+    document.getElementById("side").classList.toggle("open", on);
+    document.getElementById("scrim").classList.toggle("show", on);
+    document.getElementById("menu").setAttribute("aria-expanded", on ? "true" : "false");
+}
+document.getElementById("menu").onclick = () => sideOpen(!document.getElementById("side").classList.contains("open"));
+document.getElementById("scrim").onclick = () => sideOpen(false);
+document.getElementById("nav").addEventListener("click", () => sideOpen(false));
+
+// ---------- Open uploaded documents ----------
+async function openFile(sid, fid, name) {
+    const isPdf = /\.pdf$/i.test(name);
+    const popup = isPdf ? window.open("", "_blank") : null;
+    try {
+        const r = await fetch("/api/submissions/" + encodeURIComponent(sid) + "/files/" + encodeURIComponent(fid),
+            { headers: { Authorization: "Bearer " + token } });
+        if (!r.ok) throw new Error("Could not open the document");
+        const url = URL.createObjectURL(await r.blob());
+        if (popup) popup.location = url;
+        else { const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { if (popup) popup.close(); alert(e.message); }
+}
+
+function fileLinks(s) {
+    return (s.files || []).map(f => '<a class="file" href="#" role="button" data-s="' + s.id + '" data-f="' + f.id + '" data-n="' + esc(f.original_name) + '">' + I("file") + "<span>" + esc(f.original_name) + "</span></a>").join("") || '<span class="muted">No files</span>';
+}
+
+// ---------- Bar graph (marks per gate) ----------
+function reviewed(x) { return x.list.find(s => s.review_status); }
+
+function chartSvg(items) {
+    const W = 600, H = 250, L = 36, T = 14, B = 30, step = (W - L - 10) / items.length, bw = Math.min(54, step * 0.6);
+    let o = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img" aria-label="Marks per gate: ' +
+        items.map(i => i.id + " " + (i.score == null ? "not reviewed" : i.score)).join(", ") + '">';
+    [0, 25, 50, 75, 100].forEach(v => {
+        const y = T + (H - T - B) * (1 - v / 100);
+        o += '<line class="gl" x1="' + L + '" x2="' + (W - 6) + '" y1="' + y + '" y2="' + y + '"/><text class="gt" x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="11" text-anchor="end">' + v + "</text>";
+    });
+    items.forEach((it, i) => {
+        const x = L + step * i + (step - bw) / 2, h = it.score == null ? 0 : (H - T - B) * it.score / 100, y = H - B - h;
+        o += '<a href="#' + it.id + '">' + (it.score == null ? '<rect class="gb" x="' + x + '" y="' + (H - B - 6) + '" width="' + bw + '" height="6" rx="3"/>' :
+            '<rect class="' + it.cls + '" x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="4"/><text class="gv" x="' + (x + bw / 2) + '" y="' + (y - 5) + '" font-size="12" font-weight="700" text-anchor="middle">' + it.score + "</text>") +
+            '<text class="gt" x="' + (x + bw / 2) + '" y="' + (H - 10) + '" font-size="12" text-anchor="middle">' + it.id + "</text></a>";
+    });
+    return o + "</svg>";
+}
+
+function progressView() {
+    const items = G.map(x => { const r = reviewed(x); return { id: x.id, score: r ? Number(r.review_score) : null, cls: r && r.review_status === "approved" ? "bar-ok" : "bar-warn" }; });
+    const got = items.filter(i => i.score != null);
+    const avg = got.length ? Math.round(got.reduce((n, i) => n + i.score, 0) / got.length) : null;
+
+    return '<h1 class="pt">Overall progress</h1><p>Marks given by the reviewer for each gate. Select a bar or row to see the full observation. Your whole team and your guide see this same view.</p>' +
+        '<div class="card"><h6>Marks per gate (out of 100)</h6>' + chartSvg(items) +
+        '<p class="muted">' + (avg == null ? "No gate has been reviewed yet." : "Average: " + avg + "/100 across " + got.length + " reviewed gate" + (got.length > 1 ? "s" : "") + ".") +
+        ' <span class="pill ok">Approved</span> <span class="pill warn">Needs improvement</span></p></div>' +
+        '<div class="card"><h6>Marks and observations</h6><div style="overflow-x:auto"><table><tr><th scope="col">Gate</th><th scope="col">Status</th><th scope="col">Marks</th><th scope="col">Observation</th></tr>' +
+        G.map((x, i) => { const r = reviewed(x); return '<tr><td><a href="#' + x.id + '"><b>' + x.id + "</b> " + esc(GATES[i][1]) + "</a></td><td>" + pill(x.k) + "</td><td>" +
+            (r ? esc(r.review_score) + "/100" : "—") + "</td><td>" + (r ? esc(r.reviewer_comment) + (r.reviewer_name ? '<br><span class="muted">– ' + esc(r.reviewer_name) + "</span>" : "") : '<span class="muted">Not reviewed yet</span>') + "</td></tr>"; }).join("") +
+        "</table></div></div>";
+}
+
+function reviewCard(x) {
+    const r = reviewed(x);
+    if (!r) return '<div class="card"><h6>Reviewer marks</h6><p class="muted">This gate has not been reviewed yet.</p></div>';
+    let d = {}; try { d = JSON.parse(r.score_details || "{}"); } catch (e) {}
+    return '<div class="card"><h6>Reviewer marks (version ' + r.version + ')</h6><p><span class="score">' + esc(r.review_score) + "/100</span> " +
+        (r.review_status === "approved" ? '<span class="pill ok">Approved</span>' : '<span class="pill warn">Needs improvement</span>') + "</p>" +
+        Object.keys(CRIT).filter(k => d[k] != null).map(k => '<div class="crit"><span>' + CRIT[k] + '</span><div class="cb"><i style="width:' + d[k] * 5 + '%"></i></div><b>' + esc(d[k]) + "/20</b></div>").join("") +
+        "<p><b>Observation" + (r.reviewer_name ? " by " + esc(r.reviewer_name) : "") + ":</b><br>" + esc(r.reviewer_comment) + "</p></div>";
+}
+
+function guideCards(g) {
+    return '<div class="two" style="margin-bottom:1rem"><div class="card"><h6>What to submit</h6>' + (g[5].length ? "<ul>" + g[5].map(t => "<li>" + esc(t) + "</li>").join("") + "</ul>" :
+        '<p class="muted">The required contents for this gate will appear here from the lab manual.</p>') + '</div><div class="card"><h6>Evaluation rubric</h6>' +
+        (g[6] ? '<a class="btn dark" href="' + esc(g[6]) + '" target="_blank" rel="noopener">Open rubric</a>' : '<p class="muted">The marking rubric for this gate will be linked here.</p>') + "</div></div>";
+}
+
+// ---------- Views ----------
+function overview() {
+    const n = GATES.length, done = G.filter(x => x.k === "ok").length;
+    const sent = G.filter(x => x.s).length, guideOk = G.filter(x => x.s && x.s.status === "approved").length;
+    const sc = G.map(x => x.list.find(s => s.review_status)).filter(Boolean).map(s => +s.review_score);
+    const avg = sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) + "/100 average" : "No marks yet";
+    const next = G.findIndex(x => x.k !== "ok");
+    const pct = n ? Math.round(done / n * 100) : 0;
+    const tiles = [["#team", "users", "Team details", "Members, guide and reviewer"], ["#progress", "chart", "Overall progress", "Marks and observations"],
+        ["student-submit.html", "upload", "Submit project", "Upload your PPT and documents"], ["student-messages.html", "msg", "Messages", "Corrections and feedback"],
+        ["student-progress.html", "trend", "Project progress", "History of every submission"]];
+
+    return '<section class="hero"><div><span class="eyebrow">Team ' + esc(team.team_number || "—") + (team.division ? " · Division " + esc(team.division) : "") + "</span>" +
+        "<h1>Welcome back, " + esc(student.name || user.name || "Student") + "</h1><p>" + esc(team.project_title || "No project yet") + "</p></div>" +
+        '<div class="hero-side"><b>' + done + " of " + n + " gates complete</b><div class=\"bar\" role=\"progressbar\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"" + pct + '" aria-label="Gate completion"><i style="width:' + pct + '%"></i></div>' +
+        (next >= 0 ? '<a class="btn" href="#' + GATES[next][0] + '">Continue with ' + esc(GATES[next][0]) + I("arrow") + "</a>" : "<b>All gates complete</b>") + "</div></section>" +
+        '<div class="stats">' +
+        '<div class="stat"><span class="sic a">' + I("upload") + '</span><div><b>' + sent + " / " + n + '</b><span class="t">Gates submitted</span></div></div>' +
+        '<div class="stat"><span class="sic b">' + I("check") + '</span><div><b>' + guideOk + " / " + n + '</b><span class="t">Approved by guide</span></div></div>' +
+        '<div class="stat"><span class="sic c">' + I("star") + '</span><div><b>' + sc.length + " / " + n + '</b><span class="t">Reviewed · ' + avg + "</span></div></div></div>" +
+        "<h2>Quick actions</h2><p>Jump to the things you use most.</p>" +
+        '<div class="tiles">' + tiles.map(t => '<a class="tile" href="' + t[0] + '"><span class="sic">' + I(t[1]) + "</span><b>" + t[2] + "</b><small>" + t[3] + "</small>" + I("arrow").replace('class="ic"', 'class="ic go"') + "</a>").join("") + "</div>" +
+        "<h2>Project gates</h2><p>Open any gate to see its documents, comments and scores.</p><div class=\"grid\">" +
+        GATES.map((g, i) => '<a class="gc" href="#' + g[0] + '" style="--ac:' + g[2] + '"><div class="gc-top"><span class="gid">' + g[0] + "</span>" + pill(G[i].k) + "</div><span class=\"gn\">Gate " + i + "</span><h3>" + esc(g[1]) + "</h3><p>" + esc(G[i].label) + "</p></a>").join("") + "</div>";
+}
+
+function teamView() {
+    const person = (name, email, extra) => '<div class="person"><span class="av2" aria-hidden="true">' + initial(name) + '</span><div><b>' + esc(name) + "</b>" + (email ? '<span class="e">' + esc(email) + "</span>" : "") + (extra || "") + "</div></div>";
+    return '<h1 class="pt">Team details</h1><p>Everyone in your team sees this same dashboard.</p><div class="two">' +
+        '<div class="card"><h6>Team</h6><dl class="kv" style="margin:0"><dt>Theme</dt><dd>' + esc(team.team_name || "—") + "</dd><dt>Team number</dt><dd>" + esc(team.team_number || "—") +
+        "</dd><dt>Division</dt><dd>" + esc(team.division || "—") + "</dd><dt>Project</dt><dd>" + esc(team.project_title || "—") + "</dd></dl></div>" +
+        '<div class="card"><h6>Guide</h6>' + (guide.name ? person(guide.name, guide.email) : '<p class="muted">Not assigned</p>') + "</div>" +
+        '<div class="card"><h6>Team members</h6>' + (members.map(m => person(m.name, m.email, m.joined ? "" : '<span class="pill warn" style="margin-top:.3rem">Not joined yet</span>')).join("") || '<p class="muted">No members</p>') + "</div>" +
+        '<div class="card"><h6>Reviewer</h6>' + (reviewers.map(r => person(r.name, r.email)).join("") || '<p class="muted">No reviewer assigned yet.</p>') + "</div>" +
+        '<div class="card"><h6>You</h6>' + person(student.name || user.name || "", student.email || user.email || "", '<span class="e">Mobile: ' + esc(student.mobile || "—") + "</span>") + "</div></div>";
+}
+
+function gateView(id) {
+    const i = GATES.findIndex(g => g[0] === id), g = GATES[i], x = G[i];
+    const canSubmit = !x.s || x.s.status === "correction";
+    const hist = x.list.map(s => "<tr><td>v" + s.version + "</td><td>" + esc(new Date(s.submitted_at).toLocaleDateString()) + "</td><td>" +
+        esc(s.status === "approved" ? "Approved" : s.status === "correction" ? "Correction" : "Pending") + (s.guide_comment ? "<br><span class=\"muted\">" + esc(s.guide_comment) + "</span>" : "") +
+        "</td><td>" + (s.review_status ? esc(s.review_status === "approved" ? "Approved" : "Needs improvement") + " · " + esc(s.review_score) + "/100" +
+        (s.reviewer_comment ? "<br><span class=\"muted\">" + esc(s.reviewer_comment) + "</span>" : "") : '<span class="muted">Not reviewed</span>') + "</td></tr>").join("");
+
+    return '<div class="gh" style="background:linear-gradient(120deg,' + g[2] + ',#0b2540)"><span class="eyebrow">Gate ' + i + "</span><h1>" + g[0] + " – " + esc(g[1]) + "</h1><div>" + esc(g[4]) + "</div></div>" +
+        '<div class="card"><h6>Status</h6><p>' + pill(x.k) + " &nbsp;" + esc(x.label) + "</p>" +
+        (canSubmit ? '<p style="margin-top:.8rem"><a class="btn dark" href="student-submit.html?gate=' + g[0] + '">' + (x.s ? "Resubmit " : "Submit ") + g[0] + " documents</a></p>" :
+            '<p class="muted">A new version can be submitted only if your guide asks for a correction.</p>') + "</div>" +
+        guideCards(g) + reviewCard(x) +
+        '<div class="card"><h6>Documents' + (x.s ? " (version " + x.s.version + ")" : "") + "</h6>" + (x.s ? fileLinks(x.s) : '<p class="muted">Nothing uploaded for this gate yet.</p>') + "</div>" +
+        (x.list.length ? '<div class="card"><h6>History</h6><div style="overflow-x:auto"><table><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Guide</th><th scope="col">Reviewer</th></tr>' + hist + "</table></div></div>" : "");
+}
+
+// ---------- Router ----------
+function render() {
+    const key = (location.hash || "#overview").slice(1);
+    const view = document.getElementById("view");
+    let crumb = "Overview";
+
+    if (!G.length) return;
+    if (key === "progress") { view.innerHTML = progressView(); crumb = "Overall progress"; }
+    else if (key === "team") { view.innerHTML = teamView(); crumb = "Team details"; }
+    else if (GATES.some(g => g[0] === key)) { view.innerHTML = gateView(key); crumb = key + " · " + GATES.find(g => g[0] === key)[1]; }
+    else view.innerHTML = overview();
+
+    document.getElementById("crumb").innerHTML = "Student dashboard / <b>" + esc(crumb) + "</b>";
+    document.title = crumb + " | GateTrack";
+    view.querySelectorAll(".file").forEach(a => a.onclick = e => { e.preventDefault(); openFile(a.dataset.s, a.dataset.f, a.dataset.n); });
+    document.getElementById("main").scrollTop = 0;
+    stopReading();
+    drawNav();
+}
+window.addEventListener("hashchange", render);
+
+// =====================================================
+// Accessibility controls
+// =====================================================
+const A11Y_KEY = "gatetrack_a11y";
+const A11Y_DEFAULT = { size: 100, theme: "light", font: "default", lh: "normal", ls: "normal", ul: false, focus: false, cur: false, ruler: false, rm: false };
+let a11y = Object.assign({}, A11Y_DEFAULT);
+try {
+    const saved = JSON.parse(localStorage.getItem(A11Y_KEY) || "null");
+    if (saved) {
+        if (saved.hc && !saved.theme) saved.theme = "contrast";   // older saved settings
+        Object.keys(A11Y_DEFAULT).forEach(k => { if (saved[k] !== undefined) a11y[k] = saved[k]; });
+    } else if (window.matchMedia) {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) a11y.rm = true;
+        if (matchMedia("(prefers-contrast: more)").matches) a11y.theme = "contrast";
+    }
+} catch (e) {}
+
+const root = document.documentElement;
+const announce = t => { const l = document.getElementById("live"); l.textContent = ""; setTimeout(() => l.textContent = t, 30); };
+
+function applyA11y(say) {
+    root.style.fontSize = (16 * a11y.size / 100) + "px";
+    root.dataset.theme = a11y.theme;
+    root.dataset.font = a11y.font;
+    root.dataset.lh = a11y.lh;
+    root.dataset.ls = a11y.ls;
+    ["ul", "focus", "cur", "ruler", "rm"].forEach(k => root.classList.toggle(k, !!a11y[k]));
+    document.getElementById("sizeOut").textContent = a11y.size + "%";
+    document.querySelectorAll("#a11yPop [data-k]").forEach(b => b.setAttribute("aria-checked", String(a11y[b.dataset.k] === b.dataset.v)));
+    document.querySelectorAll("#a11yPop [data-t]").forEach(c => c.checked = !!a11y[c.dataset.t]);
+    try { localStorage.setItem(A11Y_KEY, JSON.stringify(a11y)); } catch (e) {}
+    if (say) announce(say);
+}
+function setSize(n) { a11y.size = Math.max(80, Math.min(160, n)); applyA11y("Text size " + a11y.size + " percent"); }
+document.getElementById("tsm").onclick = () => setSize(a11y.size - 10);
+document.getElementById("tpl").onclick = () => setSize(a11y.size + 10);
+document.getElementById("a11yPop").addEventListener("click", e => {
+    const b = e.target.closest("[data-k]");
+    if (b) { a11y[b.dataset.k] = b.dataset.v; applyA11y(b.textContent.trim() + " selected"); }
+});
+document.getElementById("a11yPop").addEventListener("change", e => {
+    const c = e.target.closest("[data-t]");
+    if (c) { a11y[c.dataset.t] = c.checked; applyA11y(c.closest("label").firstElementChild.firstChild.textContent.trim() + (c.checked ? " on" : " off")); }
+});
+document.getElementById("a11yReset").onclick = () => { a11y = Object.assign({}, A11Y_DEFAULT); stopReading(); applyA11y("Accessibility settings reset"); };
+
+// Reading ruler follows the pointer and keyboard focus
+const ruler = document.getElementById("ruler");
+const moveRuler = y => { ruler.style.top = Math.max(0, y - ruler.offsetHeight / 2) + "px"; };
+document.addEventListener("mousemove", e => { if (a11y.ruler) moveRuler(e.clientY); });
+document.addEventListener("focusin", e => { if (a11y.ruler && e.target.getBoundingClientRect) { const r = e.target.getBoundingClientRect(); moveRuler(r.top + r.height / 2); } });
+
+// Read aloud (browser speech synthesis)
+function setReading(on) { document.getElementById("readTxt").textContent = on ? "Stop reading" : "Read this page aloud"; }
+function stopReading() { if ("speechSynthesis" in window) speechSynthesis.cancel(); setReading(false); }
+document.getElementById("readBtn").onclick = () => {
+    if (!("speechSynthesis" in window)) { announce("Read aloud is not supported in this browser"); return; }
+    if (speechSynthesis.speaking) { stopReading(); return; }
+    const u = new SpeechSynthesisUtterance(document.getElementById("view").innerText);
+    u.lang = "en-IN"; u.onend = u.onerror = () => setReading(false);
+    speechSynthesis.speak(u); setReading(true);
+};
+window.addEventListener("beforeunload", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); });
+applyA11y();
+
+// ---------- Profile and pop-up menus ----------
+let lastBtn = null;
+function closePops(returnFocus) {
+    document.querySelectorAll(".pop").forEach(p => p.classList.remove("show"));
+    ["a11yBtn", "profBtn"].forEach(id => document.getElementById(id).setAttribute("aria-expanded", "false"));
+    if (returnFocus && lastBtn) lastBtn.focus();
+}
+function togglePop(popId, btnId) {
+    const pop = document.getElementById(popId), btn = document.getElementById(btnId), open = !pop.classList.contains("show");
+    closePops();
+    if (open) { pop.classList.add("show"); btn.setAttribute("aria-expanded", "true"); lastBtn = btn; }
+    return open;
+}
+function toggleA11y() {
+    if (togglePop("a11yPop", "a11yBtn")) document.querySelector("#a11yPop [aria-checked='true']").focus();
+}
+document.getElementById("a11yBtn").onclick = toggleA11y;
+document.getElementById("a11yClose").onclick = () => closePops(true);
+document.getElementById("a11yDone").onclick = () => closePops(true);
+document.getElementById("profBtn").onclick = () => {
+    const who = student.name ? student : user;
+    document.getElementById("profPop").innerHTML =
+        '<div class="pf"><div class="big">' + initial(who.name || "S") + "</div><div><b>" + esc(who.name || "Student") + "</b><small>" + esc(who.email || "") + "</small></div></div>" +
+        '<div class="muted" style="margin-bottom:.5rem">' + (team.team_number ? "Team " + esc(team.team_number) + " · " + esc(team.project_title || "") : "No team yet") + (who.mobile ? "<br>Mobile: " + esc(who.mobile) : "") + "</div>" +
+        '<a class="pl" href="#team">' + I("users") + 'Team details</a><a class="pl" href="student-messages.html">' + I("msg") + 'Messages and corrections</a><button class="pl out" id="outBtn" type="button">' + I("out") + "Logout</button>";
+    togglePop("profPop", "profBtn");
+};
+document.getElementById("profPop").addEventListener("click", e => {
+    if (e.target.closest("#outBtn")) document.getElementById("logout").click();
+    else if (e.target.closest("a")) closePops();
+});
+document.addEventListener("click", e => { if (!e.target.closest(".wrap2")) closePops(); });
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { sideOpen(false); closePops(true); }
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "a") { e.preventDefault(); toggleA11y(); }
+});
+document.getElementById("profBtn").textContent = (user.name || "S").trim().charAt(0).toUpperCase();
+
+// ---------- Load data ----------
+(async function () {
+    try {
+        const r = await fetch("/api/dashboard", { headers: { Authorization: "Bearer " + token } });
+        const result = await r.json();
+        if (!r.ok) throw new Error(result.message || "Unable to load dashboard");
+        const d = result.data || result;
+
+        student = d.student || user;
+        team = d.team || {};
+        guide = d.guide || {};
+        reviewers = Array.isArray(d.reviewers) ? d.reviewers : [];
+        members = Array.isArray(d.members) ? d.members : [];
+        subs = Array.isArray(d.submissions) ? d.submissions : [];
+        const cfg = await (await fetch("/api/gates", { headers: { Authorization: "Bearer " + token } })).json();
+        GATES = cfg.map((c, i) => [c.id, c.title, PALETTE[i % PALETTE.length][0], PALETTE[i % PALETTE.length][1], c.description || "", c.requirements || [], c.rubric || ""]);
+        G = GATES.map(g => gateInfo(g[0]));
+
+        const done = G.filter(x => x.k === "ok").length, pct = Math.round(done / GATES.length * 100);
+        document.getElementById("sTeam").textContent = "Team " + (team.team_number || "—");
+        document.getElementById("sProject").textContent = team.project_title || "No team found";
+        document.getElementById("sBar").style.width = pct + "%";
+        document.getElementById("sBarWrap").setAttribute("aria-valuenow", pct);
+        document.getElementById("sProg").textContent = done + " of " + GATES.length + " gates complete";
+        document.getElementById("sGuide").textContent = "Guide: " + (guide.name || "—");
+        document.getElementById("sDiv").textContent = team.division || "—";
+        render();
+    } catch (e) {
+        document.getElementById("view").innerHTML = '<p style="color:#c0152f"><b>' + esc(e.message) + "</b></p>";
+    }
+})();
+</script>
+</body>
+</html>

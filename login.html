@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | GateTrack</title>
+<style>
+:root{--navy:#0f2a43;--teal:#0f6f8a;--ink:#14213a;--mut:#5d6b7e}
+*{box-sizing:border-box}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+body{margin:0;min-height:100vh;font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:#f2f6fb;display:flex;flex-direction:column}
+header{background:linear-gradient(120deg,#0f2a43,#0f6f8a);color:#fff;padding:14px 28px}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:18px}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+.card{width:100%;max-width:420px;background:#fff;border:1px solid #e4e9f0;border-radius:16px;padding:32px 30px;box-shadow:0 10px 34px rgba(15,42,67,.12);animation:rise .4s ease both}
+h1{margin:0 0 4px;font-size:25px}
+.sub{margin:0 0 8px;color:var(--mut);font-size:14px}
+label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
+.in{position:relative}
+input,select{width:100%;padding:12px 14px;border:1px solid #cfd9e5;border-radius:10px;font:inherit;background:#f6f9fc;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,111,138,.15);background:#fff}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:17px;padding:6px}
+.go{width:100%;margin-top:22px;padding:13px;border:0;border-radius:10px;background:var(--teal);color:#fff;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s,background .2s}
+.go:hover{background:var(--navy);transform:translateY(-1px)}
+#loginMessage{min-height:22px;margin:12px 0 0;text-align:center;font-weight:600;color:#b00020}
+.links{margin-top:10px;text-align:center;font-size:14px;color:var(--mut)}
+.links a{color:var(--teal);font-weight:600;text-decoration:none}.links a:hover{text-decoration:underline}
+.note{margin-top:18px;padding-top:14px;border-top:1px solid #e4e9f0;text-align:center;font-size:12px;color:var(--mut)}
+footer{text-align:center;padding:14px;font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><a href="index.html">🎓 GateTrack</a></header>
+
+<main>
+  <div class="card">
+    <h1>Sign in</h1>
+    <p class="sub">Enter your registered account details.</p>
+
+    <form id="loginForm">
+      <label for="role">Role</label>
+      <select id="role" required>
+        <option value="">Select your role</option>
+        <option value="student">Student</option>
+        <option value="guide">Guide</option>
+        <option value="reviewer">Reviewer</option>
+        <option value="coordinator">Coordinator</option>
+        <option value="registrar">Registrar</option>
+      </select>
+
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="username" required placeholder="Enter your registered email">
+
+      <label for="password">Password</label>
+      <div class="in">
+        <input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+        <button type="button" class="eye" id="eye" aria-label="Show or hide password">👁</button>
+      </div>
+
+      <button class="go" type="submit">Login</button>
+      <p id="loginMessage" role="status"></p>
+    </form>
+
+    <div class="links">New student? <a href="register.html">Register your team</a> · <a href="join-team.html">Join your team</a></div>
+    <div class="note">Staff accounts are created by the administrator.<br><a href="index.html" style="color:var(--teal);text-decoration:none">← Back to home</a></div>
+  </div>
+</main>
+
+<footer>© 2026 GateTrack · Academic Project Approval and Review System</footer>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.getElementById("loginForm").addEventListener("submit", handleLogin);
+document.getElementById("eye").addEventListener("click", function () {
+    const field = document.getElementById("password");
+    field.type = field.type === "password" ? "text" : "password";
+});
+</script>
+</body>
+</html>

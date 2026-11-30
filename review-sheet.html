@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Review | GateTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .review-container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .review-card {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.07);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .score-total {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 18px 0;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: #b00020;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <a href="index.html" class="nav-brand"><b>🎓 GateTrack</b></a>
+        <small>Project Evaluation</small>
+    </div>
+
+    <button type="button" id="logoutButton">Logout</button>
+</header>
+
+<main class="review-container">
+
+    <h1>Project Review Form</h1>
+    <p>Evaluate the assigned project and submit your marks and feedback.</p>
+
+    <section class="review-card">
+
+        <h2>Submission Information</h2>
+
+        <p><b>Submission ID:</b> <span id="submissionIdDisplay">—</span></p>
+
+        <p id="submissionMessage">
+            Checking submission details...
+        </p>
+
+    </section>
+
+    <section class="review-card">
+
+        <h2>Evaluation</h2>
+
+        <form id="reviewForm">
+
+            <div class="form-group">
+                <label for="technicalScore">Technical Implementation (0–20)</label>
+                <input type="number" id="technicalScore"
+                       min="0" max="20" step="1" value="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="innovationScore">Innovation (0–20)</label>
+                <input type="number" id="innovationScore"
+                       min="0" max="20" step="1" value="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="presentationScore">Presentation (0–20)</label>
+                <input type="number" id="presentationScore"
+                       min="0" max="20" step="1" value="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="documentationScore">Documentation (0–20)</label>
+                <input type="number" id="documentationScore"
+                       min="0" max="20" step="1" value="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="teamworkScore">Teamwork (0–20)</label>
+                <input type="number" id="teamworkScore"
+                       min="0" max="20" step="1" value="0" required>
+            </div>
+
+            <div class="score-total">
+                Total Marks: <span id="totalScore">0</span> / 100
+            </div>
+
+            <div class="form-group">
+                <label for="feedback">Reviewer Feedback</label>
+                <textarea id="feedback"
+                          placeholder="Enter your evaluation comments..."
+                          required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="reviewDecision">Review Decision</label>
+                <select id="reviewDecision" required>
+                    <option value="">Select decision</option>
+                    <option value="approved">Approved</option>
+                    <option value="correction">Needs Improvement</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn" id="submitButton">
+                Submit Evaluation
+            </button>
+
+            <p id="resultMessage" class="message"></p>
+
+        </form>
+
+        <a href="reviewer.html" class="back-link">
+            ← Back to Reviewer Dashboard
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 GateTrack</p>
+</footer>
+
+<script>
+    const token = sessionStorage.getItem("token");
+    const savedUser = sessionStorage.getItem("user");
+    const user = JSON.parse(savedUser || "{}");
+
+    if (!token || !savedUser || user.role !== "reviewer") {
+        alert("Please login using your reviewer account.");
+        window.location.href = "login.html";
+    }
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+        window.location.href = "login.html";
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const submissionId = params.get("submissionId");
+
+    const submissionMessage =
+        document.getElementById("submissionMessage");
+
+    const resultMessage =
+        document.getElementById("resultMessage");
+
+    const submitButton =
+        document.getElementById("submitButton");
+
+    document.getElementById("submissionIdDisplay").textContent =
+        submissionId || "Not provided";
+
+    const scoreFields = [
+        "technicalScore",
+        "innovationScore",
+        "presentationScore",
+        "documentationScore",
+        "teamworkScore"
+    ];
+
+    function calculateTotal() {
+        let total = 0;
+
+        scoreFields.forEach(id => {
+            const input = document.getElementById(id);
+            const value = Number(input.value);
+
+            if (Number.isFinite(value)) {
+                total += value;
+            }
+        });
+
+        document.getElementById("totalScore").textContent = total;
+        return total;
+    }
+
+    scoreFields.forEach(id => {
+        document.getElementById(id).addEventListener(
+            "input",
+            calculateTotal
+        );
+    });
+
+    async function verifySubmission() {
+        if (!submissionId) {
+            submissionMessage.textContent =
+                "No submission ID was provided. Return to the reviewer dashboard.";
+            submissionMessage.className = "error";
+            submitButton.disabled = true;
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/dashboard", {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Could not verify reviewer access"
+                );
+            }
+
+            const data = result.data || result.dashboard || result;
+            const submissions = data.submissions || data.reviews || [];
+
+            const selected = Array.isArray(submissions)
+                ? submissions.find(item =>
+                    String(item.id || item.submission_id) ===
+                    String(submissionId)
+                )
+                : null;
+
+            if (!selected) {
+                throw new Error(
+                    "This submission is not assigned to your account."
+                );
+            }
+
+            const guideStatus =
+                selected.guide_status ||
+                selected.guide_decision ||
+                selected.status;
+
+            if (String(guideStatus).toLowerCase() !== "approved") {
+                throw new Error(
+                    "The guide must approve this submission before evaluation."
+                );
+            }
+
+            submissionMessage.textContent =
+                "Submission verified. You can evaluate this project.";
+
+        } catch (error) {
+            submissionMessage.textContent = error.message;
+            submissionMessage.className = "error";
+            submitButton.disabled = true;
+        }
+    }
+
+    document.getElementById("reviewForm").addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const scores = {};
+
+            scoreFields.forEach(id => {
+                scores[id] = Number(document.getElementById(id).value);
+            });
+
+            const total = calculateTotal();
+
+            for (const id of scoreFields) {
+                if (
+                    !Number.isInteger(scores[id]) ||
+                    scores[id] < 0 ||
+                    scores[id] > 20
+                ) {
+                    resultMessage.textContent =
+                        "Each score must be a whole number between 0 and 20.";
+                    resultMessage.className = "message error";
+                    return;
+                }
+            }
+
+            const feedback =
+                document.getElementById("feedback").value.trim();
+
+            const decision =
+                document.getElementById("reviewDecision").value;
+
+            if (!feedback || !decision) {
+                resultMessage.textContent =
+                    "Please enter feedback and select a decision.";
+                resultMessage.className = "message error";
+                return;
+            }
+
+            const reviewData = {
+                submissionId: Number(submissionId),
+                technicalScore: scores.technicalScore,
+                innovationScore: scores.innovationScore,
+                presentationScore: scores.presentationScore,
+                documentationScore: scores.documentationScore,
+                teamworkScore: scores.teamworkScore,
+                totalScore: total,
+                feedback: feedback,
+                decision: decision
+            };
+
+            submitButton.disabled = true;
+            resultMessage.textContent = "Submitting evaluation...";
+
+            try {
+                const response = await fetch("/api/reviews", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify(reviewData)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message || "Evaluation could not be saved"
+                    );
+                }
+
+                resultMessage.textContent =
+                    "Evaluation submitted successfully.";
+
+                resultMessage.className = "message success";
+
+                document.getElementById("reviewForm").reset();
+                calculateTotal();
+
+            } catch (error) {
+                resultMessage.textContent = error.message;
+                resultMessage.className = "message error";
+            } finally {
+                submitButton.disabled = false;
+            }
+        }
+    );
+
+    verifySubmission();
+</script>
+
+</body>
+</html>

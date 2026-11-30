@@ -1,0 +1,10 @@
+[
+  { "id": "G0", "title": "Project Proposal", "description": "Present the problem, idea and scope for approval.", "requirements": [], "rubric": "" },
+  { "id": "G1", "title": "Requirement Analysis", "description": "Turn the approved idea into clear requirements.", "requirements": [], "rubric": "" },
+  { "id": "G2", "title": "Design", "description": "Architecture, data model and interface design.", "requirements": [], "rubric": "" },
+  { "id": "G3", "title": "Implementation", "description": "Build the design and show working progress.", "requirements": [], "rubric": "" },
+  { "id": "G4", "title": "Testing and Validation", "description": "Verify the system against the requirements.", "requirements": [], "rubric": "" },
+  { "id": "G5", "title": "Final Demonstration", "description": "Final demo, report and project closure.", "requirements": [], "rubric": "" },
+  { "id": "G6", "title": "Gate 6", "description": "", "requirements": [], "rubric": "" },
+  { "id": "G7", "title": "Gate 7", "description": "", "requirements": [], "rubric": "" }
+]

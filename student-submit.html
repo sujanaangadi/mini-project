@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submit Project | GateTrack</title>
+<style>
+:root{--side:#0f2a43;--ink:#1d1830;--mut:#6b6580;--bg:#f2f6fb;--line:#e4e8f0;--brand:#0f6f8a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.app{display:flex;height:100%}
+aside{width:290px;flex:none;margin-left:-290px;transition:margin-left .25s ease;background:linear-gradient(180deg,var(--side),#0a1c2e);color:#e9e4f5;display:flex;flex-direction:column;gap:11px;padding:14px;overflow-y:auto}
+aside.open{margin-left:0}
+.scrim{display:none;position:fixed;inset:0;background:rgba(10,28,46,.45);z-index:15}
+.brand{font-weight:700;font-size:17px}.brand a{text-decoration:none}
+.team-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;font-size:12px}
+.team-card b{display:block;font-size:14px}.team-card span{display:block;color:#c9c0de;margin:2px 0 0}
+.lbl{font-size:10px;letter-spacing:.08em;color:#a99fc4;font-weight:700;margin-top:2px}
+nav{display:flex;flex-direction:column;gap:2px}
+.nv{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;text-decoration:none;font-size:13px;color:#e9e4f5}
+.nv:hover{background:rgba(255,255,255,.08)}.nv.on{background:#1b4a6b;font-weight:600}
+.nv .tag{width:26px;flex:none;font-weight:700;font-size:11px;color:#c9c0de}.nv .nm{flex:1}
+.dot{width:8px;height:8px;border-radius:50%;border:1.5px solid #8d82a8}
+.dot.ok{background:#2fd19a;border-color:#2fd19a}.dot.prog{background:#f5b942;border-color:#f5b942}.dot.warn{background:#ff7a59;border-color:#ff7a59}
+.foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding-top:8px}
+.foot button{all:unset;cursor:pointer;padding:7px 9px;border-radius:7px;font-size:13px;color:#ffb4b4}
+main{flex:1;min-width:0;overflow-y:auto}
+.top{display:flex;align-items:center;gap:10px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;font-size:14px;color:var(--mut)}
+.menu{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;font-size:18px;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;padding:22px 24px 40px}
+.wrap>*{animation:rise .3s ease both}
+.gh{background:linear-gradient(120deg,#0f2a43,#0f6f8a);color:#fff;border-radius:14px;padding:22px;margin-bottom:14px}
+.gh h1{margin:4px 0 4px;font-size:25px}.gh p{margin:0;color:#d6e8f2;font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px}
+.card h6{margin:0 0 8px;font-size:10px;letter-spacing:.08em;color:var(--brand);text-transform:uppercase}
+label{display:block;font-weight:600;margin:14px 0 6px}
+select,textarea,input[type=file]{width:100%;padding:10px;border:1px solid #cfd6e0;border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:80px;resize:vertical}
+.up{border:2px dashed #c3cfdc;border-radius:10px;padding:12px;background:#f8fbfe;transition:border-color .2s}.up:hover{border-color:var(--brand)}
+small,.muted{color:var(--mut);font-size:12px}
+.req{color:#c62828}
+.btn{display:inline-block;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;transition:transform .15s,opacity .2s}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.light{background:#e8f1f6;color:var(--brand);font-weight:600;padding:8px 14px}
+.state{border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.state.new{background:#e3eefa}.state.edit{background:#e0f3f5}.state.resubmit{background:#fdebd5}.state.locked{background:#e3f3ec}
+.file{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.file a{color:#1d5fd1;cursor:pointer;overflow-wrap:anywhere;flex:1}
+.file button{border:0;background:none;color:#b00020;cursor:pointer;font:inherit;font-size:13px}
+.msg{margin-top:12px;font-weight:600}.ok{color:#12805c}.err{color:#b00020}
+.rm{border:0;background:none;color:#b00020;cursor:pointer;margin-left:8px}
+@media(max-width:820px){aside{position:fixed;inset:0 auto 0 0;margin-left:0;transform:translateX(-100%);transition:transform .2s;z-index:20;box-shadow:6px 0 24px rgba(0,0,0,.25)}aside.open{transform:none}.scrim.show{display:block}}
+</style>
+</head>
+<body>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+  <aside id="side">
+    <div class="brand"><a href="index.html">🎓 GateTrack</a></div>
+    <div class="team-card"><b id="sTeam">Team</b><span id="sProject">Loading…</span></div>
+    <nav id="nav"></nav>
+    <div class="foot"><button type="button" id="logout">⎋ Logout</button></div>
+  </aside>
+
+  <main>
+    <div class="top"><button class="menu" id="menu" type="button">☰</button><span>Submit project</span></div>
+    <div class="wrap">
+      <div class="gh"><h1>Submit Project</h1><p>Upload your team’s files for guide review.</p></div>
+
+      <div class="card">
+        <h6>Select gate</h6>
+        <select id="gate"><option value="">Select gate</option></select>
+      </div>
+
+      <div id="stateBox"></div>
+      <div class="card" id="filesCard" hidden><h6>Files already submitted</h6><div id="fileList"></div></div>
+
+      <form class="card" id="form" hidden>
+        <h6 id="formTitle">Upload files</h6>
+
+        <label for="ppt">1. Project PPT <span class="req" id="pptStar">*</span></label>
+        <div class="up"><input type="file" id="ppt" accept=".ppt,.pptx"><small>.ppt or .pptx, maximum <span id="pptMax"></span> MB.</small></div>
+
+        <label for="doc">2. Project document <span class="req" id="docStar">*</span></label>
+        <div class="up"><input type="file" id="doc" accept=".pdf,.doc,.docx"><small>.pdf, .doc or .docx, maximum <span id="docMax"></span> MB.</small></div>
+
+        <label>3. Additional files <small>(optional)</small></label>
+        <div id="extra"></div>
+        <button type="button" class="btn light" id="addExtra">+ Add file</button>
+        <p><small>PDF, DOC, DOCX, PPT, PPTX or ZIP, maximum <span id="extraMax"></span> MB each. At most 10 files per gate.</small></p>
+
+        <label for="description">Note for the guide <small>(optional)</small></label>
+        <textarea id="description" placeholder="Anything your guide should know"></textarea>
+
+        <p><button type="submit" class="btn" id="submitBtn">Submit to guide</button></p>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script>
+// ---------- Settings: maximum file sizes in MB (keep equal to the server) ----------
+const MAX_PPT_MB = 20, MAX_DOC_MB = 10, MAX_EXTRA_MB = 25;
+
+const token = sessionStorage.getItem("token");
+let user = {};
+try { user = JSON.parse(sessionStorage.getItem("user") || "{}"); } catch (e) {}
+if (!token || user.role !== "student") {
+    alert("Please login using your student account.");
+    location.replace("login.html");
+    throw new Error("Not logged in");
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let GATES = [];   // loaded from server/gates.json
+$("pptMax").textContent = MAX_PPT_MB; $("docMax").textContent = MAX_DOC_MB; $("extraMax").textContent = MAX_EXTRA_MB;
+
+// ---------- Sidebar ----------
+function sideOpen(on) { $("side").classList.toggle("open", on); $("scrim").classList.toggle("show", on); }
+$("menu").onclick = () => sideOpen(!$("side").classList.contains("open"));
+$("scrim").onclick = () => sideOpen(false);
+document.addEventListener("keydown", e => { if (e.key === "Escape") sideOpen(false); });
+$("logout").onclick = () => { sessionStorage.removeItem("token"); sessionStorage.removeItem("user"); location.href = "login.html"; };
+
+let subs = [];
+
+function gateInfo(id) {
+    const s = subs.filter(x => x.gate === id).sort((a, b) => b.version - a.version)[0];
+    if (!s) return { s: null, mode: "new", k: "none" };
+    if (s.status === "correction") return { s, mode: "resubmit", k: "warn" };
+    if (s.status === "pending") return { s, mode: "edit", k: "prog" };
+    return { s, mode: "locked", k: s.review_status === "approved" ? "ok" : "prog" };
+}
+
+function drawNav() {
+    $("nav").innerHTML =
+        [["overview", "▦", "Overview"], ["team", "☰", "Team details"], ["progress", "▥", "Overall progress"]]
+            .map(i => '<a class="nv" href="student.html#' + i[0] + '"><span class="tag">' + i[1] + '</span><span class="nm">' + i[2] + "</span></a>").join("") +
+        '<div class="lbl">GATES</div>' +
+        GATES.map(g => '<a class="nv" href="student.html#' + g[0] + '"><span class="tag">' + g[0] + '</span><span class="nm">' + esc(g[1]) + '</span><span class="dot ' + gateInfo(g[0]).k + '"></span></a>').join("") +
+        '<div class="lbl">QUICK LINKS</div><a class="nv on" href="student-submit.html"><span class="tag">↑</span><span class="nm">Submit project</span></a>' +
+        '<a class="nv" href="student-messages.html"><span class="tag">✉</span><span class="nm">Messages and corrections</span></a>';
+}
+
+// ---------- Open and delete files ----------
+async function openFile(sid, fid, name) {
+    const popup = /\.pdf$/i.test(name) ? window.open("", "_blank") : null;
+    try {
+        const r = await fetch("/api/submissions/" + sid + "/files/" + fid, { headers: { Authorization: "Bearer " + token } });
+        if (!r.ok) throw new Error("Could not open the document");
+        const url = URL.createObjectURL(await r.blob());
+        if (popup) popup.location = url;
+        else { const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { if (popup) popup.close(); alert(e.message); }
+}
+
+async function deleteFile(sid, fid, name) {
+    if (!confirm("Delete " + name + "?")) return;
+    const r = await fetch("/api/submissions/" + sid + "/files/" + fid, { method: "DELETE", headers: { Authorization: "Bearer " + token } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return alert(j.message || "Could not delete the file");
+    await load();
+}
+
+// ---------- Show the state of the selected gate ----------
+function showGate() {
+    const gate = $("gate").value, form = $("form");
+    $("stateBox").innerHTML = ""; $("filesCard").hidden = true; form.hidden = true; $("msg").textContent = "";
+    if (!gate) return;
+
+    const x = gateInfo(gate), s = x.s;
+    const text = {
+        new: "Not submitted yet. Upload the project PPT and the project document.",
+        edit: "Waiting for guide review. Until your guide approves, you can add more files or delete a wrong one.",
+        resubmit: "Your guide asked for a correction" + (s && s.guide_comment ? ": “" + esc(s.guide_comment) + "”" : "") + ". Upload the corrected files as a new version (v" + (s ? s.version + 1 : 1) + "). You can delete wrong files below.",
+        locked: "Approved by your guide. This gate is locked: files cannot be added or deleted."
+    }[x.mode];
+    $("stateBox").innerHTML = '<div class="state ' + x.mode + '">' + text + "</div>";
+
+    if (s && (s.files || []).length) {
+        const canDelete = x.mode !== "locked";
+        $("filesCard").hidden = false;
+        $("fileList").innerHTML = s.files.map(f => '<div class="file"><a data-s="' + s.id + '" data-f="' + f.id + '" data-n="' + esc(f.original_name) + '">📄 ' + esc(f.original_name) +
+            ' <small>(' + (f.size_bytes / 1048576).toFixed(1) + " MB)</small></a>" + (canDelete ? '<button type="button" data-del="1" data-s="' + s.id + '" data-f="' + f.id + '" data-n="' + esc(f.original_name) + '">Delete</button>' : "") + "</div>").join("");
+        $("fileList").querySelectorAll("a").forEach(a => a.onclick = () => openFile(a.dataset.s, a.dataset.f, a.dataset.n));
+        $("fileList").querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteFile(b.dataset.s, b.dataset.f, b.dataset.n));
+    }
+
+    if (x.mode === "locked") return;
+    const first = x.mode === "new" || x.mode === "resubmit";
+    form.hidden = false;
+    $("formTitle").textContent = x.mode === "edit" ? "Add more files" : "Upload files";
+    $("pptStar").hidden = $("docStar").hidden = !first;
+    $("submitBtn").textContent = x.mode === "edit" ? "Add files" : "Submit to guide";
+}
+
+function addExtraRow() {
+    const row = document.createElement("div");
+    row.className = "up";
+    row.innerHTML = '<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.zip"><button type="button" class="rm">Remove</button>';
+    row.querySelector("button").onclick = () => row.remove();
+    $("extra").appendChild(row);
+}
+$("addExtra").onclick = addExtraRow;
+$("gate").onchange = showGate;
+
+// ---------- Submit ----------
+function tooBig(file, mb) { return file.size > mb * 1048576 ? file.name + " is larger than " + mb + " MB." : ""; }
+function ext(file) { return file.name.split(".").pop().toLowerCase(); }
+
+$("form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const gate = $("gate").value, x = gateInfo(gate), msg = $("msg");
+    const ppt = $("ppt").files[0], doc = $("doc").files[0];
+    const extras = Array.from($("extra").querySelectorAll("input")).map(i => i.files[0]).filter(Boolean);
+    const all = [ppt, doc].concat(extras).filter(Boolean);
+    const fail = t => { msg.textContent = t; msg.className = "msg err"; };
+
+    if ((x.mode === "new" || x.mode === "resubmit") && (!ppt || !doc)) return fail("Please upload both the PPT and the project document.");
+    if (!all.length) return fail("Please choose at least one file.");
+    if (ppt && !["ppt", "pptx"].includes(ext(ppt))) return fail("The project PPT must be a .ppt or .pptx file.");
+    if (doc && !["pdf", "doc", "docx"].includes(ext(doc))) return fail("The project document must be a PDF, DOC or DOCX file.");
+
+    for (const f of all) {
+        const mb = ["ppt", "pptx"].includes(ext(f)) ? MAX_PPT_MB : ["pdf", "doc", "docx"].includes(ext(f)) ? MAX_DOC_MB : MAX_EXTRA_MB;
+        if (!["pdf", "doc", "docx", "ppt", "pptx", "zip"].includes(ext(f))) return fail("Unsupported file: " + f.name);
+        if (tooBig(f, mb)) return fail(tooBig(f, mb));
+    }
+
+    const body = new FormData();
+    body.append("gate", gate);
+    body.append("description", $("description").value.trim());
+    all.forEach(f => body.append("documents", f));
+
+    $("submitBtn").disabled = true;
+    msg.textContent = "Uploading…"; msg.className = "msg";
+
+    try {
+        const r = await fetch("/api/submissions", { method: "POST", headers: { Authorization: "Bearer " + token }, body });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.message || "Submission failed.");
+        $("form").reset(); $("extra").innerHTML = "";
+        await load();
+        msg.textContent = "Files submitted successfully."; msg.className = "msg ok";
+    } catch (err) { fail(err.message); }
+    finally { $("submitBtn").disabled = false; }
+});
+
+// ---------- Load the team and submissions ----------
+async function load() {
+    const keep = $("gate").value;
+    try {
+        const r = await fetch("/api/dashboard", { headers: { Authorization: "Bearer " + token } });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.message || "Could not load your team");
+        subs = d.submissions || [];
+        if (!GATES.length) {
+            const gr = await fetch("/api/gates", { headers: { Authorization: "Bearer " + token } });
+            GATES = (await gr.json()).map(g => [g.id, g.title]);
+            $("gate").innerHTML = '<option value="">Select gate</option>' + GATES.map(g => '<option value="' + esc(g[0]) + '">' + esc(g[0]) + " – " + esc(g[1]) + "</option>").join("");
+            const wanted = new URLSearchParams(location.search).get("gate");
+            if (GATES.some(g => g[0] === wanted)) $("gate").value = wanted;
+        }
+        const t = d.team || {};
+        $("sTeam").textContent = "Team " + (t.team_number || "—");
+        $("sProject").textContent = t.project_title || "";
+        drawNav();
+        $("gate").value = keep;
+        showGate();
+    } catch (e) { $("stateBox").innerHTML = '<div class="state resubmit">' + esc(e.message) + "</div>"; }
+}
+
+addExtraRow();
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GateTrack | Academic Project Approval and Review System</title>
+<style>
+:root{--navy:#0f2a43;--teal:#0f6f8a;--ink:#14213a;--mut:#5d6b7e}
+*{box-sizing:border-box}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body{margin:0;min-height:100vh;font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(135deg,#dbe6f3,#eef3f9);display:flex;align-items:center;justify-content:center;padding:24px}
+.shell{display:grid;grid-template-columns:1.15fr 1fr;width:100%;max-width:1150px;min-height:660px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(15,42,67,.25);animation:rise .5s ease both}
+.left{position:relative;padding:44px;color:#fff;background:linear-gradient(150deg,#0f2a43,#0d3a57 60%,#0f6f8a);overflow:hidden}
+.left:before,.left:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.06)}
+.left:before{width:340px;height:340px;right:-90px;top:-90px}
+.left:after{width:420px;height:420px;left:-150px;bottom:-190px}
+.left>*{position:relative}
+.brand{display:flex;gap:16px;align-items:center}
+.logo{flex:none;width:66px;height:66px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px}
+h1{margin:0;font-size:38px;line-height:1.1}h1 span{color:#ffc857}
+.sub{letter-spacing:.13em;font-size:11px;color:#9fd3e6;margin-top:6px;font-weight:600}
+.rule{height:4px;border-radius:4px;background:rgba(255,255,255,.18);margin:26px 0 20px;overflow:hidden}.rule i{display:block;width:38%;height:100%;background:#ffc857}
+.lead{color:#c9d9e8;font-size:15px;max-width:540px;margin:0}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+.f{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;font-size:13px;font-weight:600;transition:transform .2s,background .2s}
+.f:hover{transform:translateY(-2px);background:rgba(255,255,255,.13)}
+.f i{flex:none;width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px}
+.f small{display:block;font-weight:400;color:#b9cde0;font-size:12px}
+.right{padding:44px 48px;display:flex;flex-direction:column;justify-content:center}
+.lock{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#0f2a43,#0f6f8a);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;box-shadow:0 6px 16px rgba(15,42,67,.3)}
+h2{text-align:center;margin:0;font-size:28px}
+.s{text-align:center;color:var(--mut);margin:4px 0 20px}
+label{display:block;font-size:12px;letter-spacing:.08em;font-weight:700;margin:14px 0 6px;color:#2a3a52}
+.in{position:relative}
+input,select{width:100%;padding:13px 14px;border:1px solid #cfd9e5;border-radius:10px;font:inherit;background:#f6f9fc;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,111,138,.15);background:#fff}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:17px;padding:6px}
+.go{width:100%;margin-top:22px;padding:14px;border:0;border-radius:10px;background:linear-gradient(135deg,#0f2a43,#0f6f8a);color:#fff;font:inherit;font-weight:700;letter-spacing:.08em;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.go:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(15,42,67,.3)}
+#loginMessage{min-height:22px;text-align:center;margin:12px 0 0;font-weight:600;color:#b00020}
+.links{text-align:center;margin-top:10px;font-size:14px;color:var(--mut)}
+.links a{color:var(--teal);font-weight:600;text-decoration:none}.links a:hover{text-decoration:underline}
+.help{margin-top:22px;padding-top:14px;border-top:1px solid #e4e9f0;font-size:12px;color:var(--mut);text-align:center}
+@media(max-width:900px){body{padding:0;display:block}.shell{grid-template-columns:1fr;border-radius:0;min-height:100vh}.left{padding:30px 24px}.right{padding:32px 24px}.feat{grid-template-columns:1fr}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <section class="left">
+    <div class="brand">
+      <div class="logo">🎓</div>
+      <div>
+        <h1>Gate<span>Track</span></h1>
+        <div class="sub">ACADEMIC PROJECT APPROVAL AND REVIEW SYSTEM</div>
+      </div>
+    </div>
+    <div class="rule"><i></i></div>
+    <p class="lead">One platform that connects students, project guides, reviewers and coordinators. Teams submit their work gate by gate, guides approve or request corrections, reviewers give marks and feedback, and everyone follows the progress in real time.</p>
+
+    <div class="feat">
+      <div class="f"><i>👥</i><div>Team registration<small>Leader creates the team, members join</small></div></div>
+      <div class="f"><i>📤</i><div>Gate submissions<small>Upload your PPT and documents</small></div></div>
+      <div class="f"><i>✅</i><div>Guide review<small>Approve or request corrections</small></div></div>
+      <div class="f"><i>📝</i><div>Reviewer evaluation<small>Rubric-based marks and observations</small></div></div>
+      <div class="f"><i>📊</i><div>Progress and marks<small>Graphs for the team and the guide</small></div></div>
+      <div class="f"><i>💬</i><div>Messages and corrections<small>Dated feedback for every gate</small></div></div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="lock">🔒</div>
+    <h2>Sign In</h2>
+    <p class="s">Access your GateTrack account</p>
+
+    <form id="loginForm">
+      <label for="role">ROLE</label>
+      <select id="role" required>
+        <option value="">Select your role</option>
+        <option value="student">Student</option>
+        <option value="guide">Guide</option>
+        <option value="reviewer">Reviewer</option>
+        <option value="coordinator">Coordinator</option>
+        <option value="registrar">Registrar</option>
+      </select>
+
+      <label for="email">EMAIL ADDRESS</label>
+      <input id="email" type="email" autocomplete="username" required placeholder="Enter your registered email">
+
+      <label for="password">PASSWORD</label>
+      <div class="in">
+        <input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+        <button type="button" class="eye" id="eye" aria-label="Show or hide password">👁</button>
+      </div>
+
+      <button class="go" type="submit">LOGIN →</button>
+      <p id="loginMessage" role="status"></p>
+    </form>
+
+    <div class="links">New student? <a href="register.html">Register your team</a> · <a href="join-team.html">Join your team</a></div>
+    <div class="help">Staff accounts (guide, reviewer, coordinator, registrar) are created by the administrator.</div>
+  </section>
+
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.getElementById("loginForm").addEventListener("submit", handleLogin);
+document.getElementById("eye").addEventListener("click", function () {
+    const field = document.getElementById("password");
+    field.type = field.type === "password" ? "text" : "password";
+});
+</script>
+</body>
+</html>

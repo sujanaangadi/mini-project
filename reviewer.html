@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviewer Dashboard | GateTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .dashboard {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.07);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f4f1fb;
+        }
+
+        .review-button {
+            display: inline-block;
+            padding: 9px 14px;
+            border-radius: 6px;
+            background: #5941a9;
+            color: white;
+            text-decoration: none;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        .error {
+            color: #b00020;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <a href="index.html" class="nav-brand"><b>🎓 GateTrack</b></a>
+        <small>Reviewer Dashboard</small>
+    </div>
+
+    <button type="button" id="logoutButton">Logout</button>
+</header>
+
+<main class="dashboard">
+
+    <h1>Reviewer Dashboard</h1>
+    <p id="welcomeText">Loading reviewer information...</p>
+
+    <section class="panel">
+        <h2>Assigned Projects</h2>
+        <p>
+            View the projects assigned to you for evaluation.
+            Only submissions approved by the guide should be evaluated.
+        </p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Team Theme</th>
+                        <th>Project Title</th>
+                        <th>Gate</th>
+                        <th>Guide Status</th>
+                        <th>Review Status</th>
+                        <th>Documents</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="reviewTable">
+                    <tr>
+                        <td colspan="7">Loading assigned projects...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p id="loadMessage" class="message"></p>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 GateTrack — Academic Project Approval and Review System</p>
+</footer>
+
+<script>
+    const token = sessionStorage.getItem("token");
+    const savedUser = sessionStorage.getItem("user");
+    const user = JSON.parse(savedUser || "{}");
+
+    if (!token || !savedUser || user.role !== "reviewer") {
+        alert("Please login using your reviewer account.");
+        window.location.href = "login.html";
+    }
+
+    document.getElementById("welcomeText").textContent =
+        "Welcome, " + (user.name || "Reviewer") + "!";
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+        window.location.href = "login.html";
+    });
+
+    const reviewTable = document.getElementById("reviewTable");
+    const loadMessage = document.getElementById("loadMessage");
+
+    function addCell(row, value) {
+        const cell = document.createElement("td");
+
+        cell.textContent =
+            value === null || value === undefined || value === ""
+                ? "—"
+                : value;
+
+        row.appendChild(cell);
+        return cell;
+    }
+
+    // Open or download a submitted document (the server needs the login token)
+    async function openFile(submissionId, file) {
+        const isPdf = /\.pdf$/i.test(file.original_name);
+        const popup = isPdf ? window.open("", "_blank") : null;
+
+        try {
+            const response = await fetch(
+                "/api/submissions/" + encodeURIComponent(submissionId) +
+                "/files/" + encodeURIComponent(file.id),
+                { headers: { "Authorization": "Bearer " + token } }
+            );
+
+            if (!response.ok) {
+                let text = "Could not open the document";
+                try { text = (await response.json()).message || text; } catch (e) {}
+                throw new Error(text);
+            }
+
+            const url = URL.createObjectURL(await response.blob());
+
+            if (popup) {
+                popup.location = url;   // PDF opens in a new tab
+            } else {
+                const link = document.createElement("a");   // Word / PowerPoint / ZIP download
+                link.href = url;
+                link.download = file.original_name;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            }
+
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+        } catch (error) {
+            if (popup) popup.close();
+            alert(error.message);
+        }
+    }
+
+    function addFilesCell(row, item) {
+        const cell = document.createElement("td");
+        const files = Array.isArray(item.files) ? item.files : [];
+
+        if (!files.length) cell.textContent = "\u2014";
+
+        files.forEach(file => {
+            const link = document.createElement("a");
+            link.href = "#";
+            link.textContent = file.original_name;
+            link.style.display = "block";
+            link.addEventListener("click", event => {
+                event.preventDefault();
+                openFile(item.id, file);
+            });
+            cell.appendChild(link);
+        });
+
+        row.appendChild(cell);
+    }
+
+    async function loadReviewerDashboard() {
+        reviewTable.innerHTML = "";
+        loadMessage.textContent = "";
+
+        try {
+            const response = await fetch("/api/dashboard", {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Unable to load reviewer dashboard"
+                );
+            }
+
+            const data = result.data || result.dashboard || result;
+            const submissions = data.submissions || data.reviews || [];
+
+            if (!Array.isArray(submissions) || submissions.length === 0) {
+                reviewTable.innerHTML =
+                    '<tr><td colspan="7">No assigned projects found.</td></tr>';
+                return;
+            }
+
+            submissions.forEach(item => {
+                const row = document.createElement("tr");
+
+                addCell(row,
+                    item.team_name || item.teamName || item.team_number || "—"
+                );
+
+                addCell(row,
+                    item.project_title || item.projectTitle || "—"
+                );
+
+                addCell(row,
+                    item.gate || item.gate_name || "—"
+                );
+
+                const guideStatus =
+                    item.guide_status || item.guide_decision ||
+                    item.status || "Pending";
+
+                addCell(row, guideStatus);
+
+                addCell(row,
+                    item.review_status || item.review_decision || "Not reviewed"
+                );
+
+                addFilesCell(row, item);
+
+                const actionCell = document.createElement("td");
+
+                const guideApproved =
+                    String(guideStatus).toLowerCase() === "approved";
+
+                if (guideApproved) {
+                    const button = document.createElement("a");
+
+                    button.className = "review-button";
+                    button.textContent = "Evaluate";
+
+                    button.href =
+                        "review-sheet.html?submissionId=" +
+                        encodeURIComponent(item.id || item.submission_id || "");
+
+                    actionCell.appendChild(button);
+                } else {
+                    actionCell.textContent = "Waiting for guide approval";
+                }
+
+                row.appendChild(actionCell);
+                reviewTable.appendChild(row);
+            });
+
+        } catch (error) {
+            reviewTable.innerHTML =
+                '<tr><td colspan="7">Could not load assigned projects.</td></tr>';
+
+            loadMessage.textContent = error.message;
+            loadMessage.className = "message error";
+        }
+    }
+
+    loadReviewerDashboard();
+</script>
+
+</body>
+</html>

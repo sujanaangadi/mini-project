@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GateTrack | Registrar Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>GateTrack</h1>
+    <nav>
+        <a href="registrar.html">Dashboard</a>
+        <a href="login.html" onclick="sessionStorage.clear()">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+    <h2>Registrar Dashboard</h2>
+    <p>Monitor project approval and review activities.</p>
+
+    <p id="status">Loading dashboard...</p>
+
+    <section class="dashboard-cards">
+        <article class="card">
+            <h3>Total Submissions</h3>
+            <p id="totalSubmissions">0</p>
+        </article>
+
+        <article class="card">
+            <h3>Pending Guide Approval</h3>
+            <p id="pendingGuide">0</p>
+        </article>
+
+        <article class="card">
+            <h3>Approved by Guide</h3>
+            <p id="guideApproved">0</p>
+        </article>
+
+        <article class="card">
+            <h3>Reviewed</h3>
+            <p id="reviewed">0</p>
+        </article>
+    </section>
+
+    <section class="card">
+        <h3>Project Submissions</h3>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Team Theme</th>
+                        <th>Gate</th>
+                        <th>Guide Status</th>
+                        <th>Reviewer Status</th>
+                    </tr>
+                </thead>
+                <tbody id="submissionTable">
+                    <tr>
+                        <td colspan="4">Loading submissions...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+const token = sessionStorage.getItem("token");
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+async function loadRegistrarDashboard() {
+    const status = document.getElementById("status");
+    const table = document.getElementById("submissionTable");
+
+    if (!token) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/dashboard", {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load dashboard.");
+        }
+
+        const submissions = data.submissions || [];
+
+        document.getElementById("totalSubmissions").textContent =
+            submissions.length;
+
+        document.getElementById("pendingGuide").textContent =
+            submissions.filter(item =>
+                !["approved", "rejected"].includes(
+                    String(item.guide_status || item.status || "").toLowerCase()
+                )
+            ).length;
+
+        document.getElementById("guideApproved").textContent =
+            submissions.filter(item =>
+                String(item.guide_status || "").toLowerCase() === "approved"
+            ).length;
+
+        document.getElementById("reviewed").textContent =
+            submissions.filter(item =>
+                String(item.reviewer_status || "").toLowerCase() === "completed"
+            ).length;
+
+        if (submissions.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="4">No submissions available.</td>
+                </tr>
+            `;
+        } else {
+            table.innerHTML = submissions.map(item => `
+                <tr>
+                    <td>${escapeHTML(item.team_name || item.team_id || "—")}</td>
+                    <td>${escapeHTML(item.gate || "—")}</td>
+                    <td>${escapeHTML(item.guide_status || item.status || "Pending")}</td>
+                    <td>${escapeHTML(item.reviewer_status || "Pending")}</td>
+                </tr>
+            `).join("");
+        }
+
+        status.textContent = "Dashboard loaded successfully.";
+
+    } catch (error) {
+        status.textContent = error.message;
+        table.innerHTML = `
+            <tr>
+                <td colspan="4">Could not load submissions.</td>
+            </tr>
+        `;
+    }
+}
+
+loadRegistrarDashboard();
+</script>
+
+</body>
+</html>

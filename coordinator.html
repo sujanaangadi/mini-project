@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coordinator Dashboard | GateTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .dashboard {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.07);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f4f1fb;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+            margin: 8px 0 15px;
+            font: inherit;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        .error {
+            color: #b00020;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-card {
+            background: #f4f1fb;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .summary-card strong {
+            display: block;
+            font-size: 24px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <a href="index.html" class="nav-brand"><b>🎓 GateTrack</b></a>
+        <small>Coordinator Dashboard</small>
+    </div>
+
+    <button type="button" id="logoutButton">Logout</button>
+</header>
+
+<main class="dashboard">
+
+    <h1>Coordinator Dashboard</h1>
+    <p id="welcomeText">Loading coordinator information...</p>
+
+    <section class="panel">
+        <h2>Project Overview</h2>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                Total Submissions
+                <strong id="totalSubmissions">—</strong>
+            </div>
+
+            <div class="summary-card">
+                Pending Reviews
+                <strong id="pendingReviews">—</strong>
+            </div>
+
+            <div class="summary-card">
+                Approved Submissions
+                <strong id="approvedSubmissions">—</strong>
+            </div>
+        </div>
+
+        <p id="overviewMessage" class="message"></p>
+    </section>
+
+    <section class="panel">
+        <h2>Reviewer Assignment</h2>
+        <p>Select a team and the reviewer who will evaluate its project.</p>
+
+        <form id="assignmentForm">
+
+            <div class="form-group">
+                <label for="teamId">Select Team</label>
+                <select id="teamId" required>
+                    <option value="">Loading teams...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="reviewerId">Select Reviewer</label>
+                <select id="reviewerId" required>
+                    <option value="">Loading reviewers...</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn" id="assignButton">
+                Assign Reviewer
+            </button>
+
+        </form>
+
+        <p id="assignmentMessage" class="message"></p>
+    </section>
+
+    <section class="panel">
+        <h2>Project Submissions</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Team Theme</th>
+                        <th>Project Title</th>
+                        <th>Gate</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="submissionTable">
+                    <tr>
+                        <td colspan="4">Loading project information...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p id="submissionMessage" class="message"></p>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 GateTrack — Academic Project Approval and Review System</p>
+</footer>
+
+<script>
+    const token = sessionStorage.getItem("token");
+    const savedUser = sessionStorage.getItem("user");
+    const user = JSON.parse(savedUser || "{}");
+
+    if (!token || !savedUser || user.role !== "coordinator") {
+        alert("Please login using your coordinator account.");
+        window.location.href = "login.html";
+    }
+
+    document.getElementById("welcomeText").textContent =
+        "Welcome, " + (user.name || "Coordinator") + "!";
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+        window.location.href = "login.html";
+    });
+
+    const reviewerSelect = document.getElementById("reviewerId");
+    const teamSelect = document.getElementById("teamId");
+    const assignmentMessage =
+        document.getElementById("assignmentMessage");
+
+    const submissionTable =
+        document.getElementById("submissionTable");
+
+    function addCell(row, value) {
+        const cell = document.createElement("td");
+
+        cell.textContent =
+            value === null || value === undefined || value === ""
+                ? "—"
+                : value;
+
+        row.appendChild(cell);
+    }
+
+    async function loadReviewers() {
+        try {
+            const response = await fetch("/api/reviewers", {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Could not load reviewers");
+            }
+
+            const reviewers = Array.isArray(result)
+                ? result
+                : (result.reviewers || result.data || []);
+
+            reviewerSelect.innerHTML =
+                '<option value="">Select a reviewer</option>';
+
+            reviewers.forEach(reviewer => {
+                const option = document.createElement("option");
+                option.value = reviewer.id;
+                option.textContent =
+                    reviewer.name + " (" + reviewer.email + ")";
+                reviewerSelect.appendChild(option);
+            });
+
+            if (reviewers.length === 0) {
+                reviewerSelect.innerHTML =
+                    '<option value="">No reviewers available</option>';
+            }
+
+        } catch (error) {
+            reviewerSelect.innerHTML =
+                '<option value="">Unable to load reviewers</option>';
+
+            assignmentMessage.textContent = error.message;
+            assignmentMessage.className = "message error";
+        }
+    }
+
+    async function loadDashboard() {
+        try {
+            const response = await fetch("/api/dashboard", {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Could not load project information"
+                );
+            }
+
+            const data = result.data || result.dashboard || result;
+            const submissions = data.submissions || [];
+
+            // Fill the team dropdown
+            const teams = Array.isArray(data.teams) ? data.teams : [];
+
+            teamSelect.innerHTML = teams.length
+                ? '<option value="">Select a team</option>'
+                : '<option value="">No teams registered yet</option>';
+
+            teams.forEach(team => {
+                const option = document.createElement("option");
+                option.value = team.id;
+                option.textContent =
+                    (team.team_name || "Team") + " \u2013 Team " +
+                    team.team_number + " (" + team.division + ") \u2013 " +
+                    team.project_title;
+                teamSelect.appendChild(option);
+            });
+
+            if (!Array.isArray(submissions)) {
+                throw new Error("Unexpected submissions response from server");
+            }
+
+            let pending = 0;
+            let approved = 0;
+
+            submissionTable.innerHTML = "";
+
+            if (submissions.length === 0) {
+                submissionTable.innerHTML =
+                    '<tr><td colspan="4">No submissions found.</td></tr>';
+            }
+
+            submissions.forEach(item => {
+                const row = document.createElement("tr");
+
+                addCell(row,
+                    item.team_name || item.teamName || item.team_number
+                );
+                addCell(row,
+                    item.project_title || item.projectTitle
+                );
+                addCell(row,
+                    item.gate || item.gate_name
+                );
+
+                const status =
+                    item.status || item.decision || "Pending";
+
+                addCell(row, status);
+
+                const normalized = String(status).toLowerCase();
+
+                if (normalized === "approved") {
+                    approved++;
+                } else {
+                    pending++;
+                }
+
+                submissionTable.appendChild(row);
+            });
+
+            document.getElementById("totalSubmissions").textContent =
+                submissions.length;
+
+            document.getElementById("pendingReviews").textContent =
+                pending;
+
+            document.getElementById("approvedSubmissions").textContent =
+                approved;
+
+        } catch (error) {
+            teamSelect.innerHTML = '<option value="">Unable to load teams</option>';
+            submissionTable.innerHTML =
+                '<tr><td colspan="4">Unable to load submissions.</td></tr>';
+
+            document.getElementById("overviewMessage").textContent =
+                error.message;
+
+            document.getElementById("overviewMessage").className =
+                "message error";
+        }
+    }
+
+    document.getElementById("assignmentForm").addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const teamId = teamSelect.value;
+
+            const reviewerId = reviewerSelect.value;
+
+            const button = document.getElementById("assignButton");
+
+            button.disabled = true;
+            assignmentMessage.textContent = "Assigning reviewer...";
+
+            try {
+                const response = await fetch("/api/reviewer-assignments", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify({
+                        teamId: Number(teamId),
+                        reviewerId: Number(reviewerId)
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message || "Reviewer assignment failed"
+                    );
+                }
+
+                assignmentMessage.textContent =
+                    "Reviewer assigned successfully.";
+
+                assignmentMessage.className = "message success";
+
+                document.getElementById("assignmentForm").reset();
+
+                loadDashboard();
+
+            } catch (error) {
+                assignmentMessage.textContent = error.message;
+                assignmentMessage.className = "message error";
+            } finally {
+                button.disabled = false;
+            }
+        }
+    );
+
+    loadReviewers();
+    loadDashboard();
+</script>
+
+</body>
+</html>
