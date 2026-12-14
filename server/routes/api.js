@@ -125,27 +125,44 @@ router.get('/dashboard', async (req, res) => {
             const marks = teamIds.map(() => '?').join(',');
 
             [submissions] = await pool.execute(
-                `SELECT s.*,
-                        t.team_name, t.team_number, t.project_title,
-                        s.status AS guide_status,
-                        rv.decision AS review_status,
-                        rv.observation AS reviewer_comment,
-                        rv.score AS review_score,
-                        rv.created_at AS reviewed_at,
-                        rv.score_details,
-                        ru.name AS reviewer_name,
-                        CASE WHEN rv.id IS NULL THEN 'pending' ELSE 'completed' END
-                            AS reviewer_status
-                 FROM submissions s
-                 JOIN teams t ON t.id = s.team_id
-                 LEFT JOIN reviews rv ON rv.id = (
-                     SELECT MAX(r2.id) FROM reviews r2 WHERE r2.submission_id = s.id
-                 )
-                 LEFT JOIN users ru ON ru.id = rv.reviewer_id
-                 WHERE s.team_id IN (${marks})
-                 ORDER BY s.submitted_at DESC, s.id DESC`,
-                teamIds
-            );
+    `SELECT s.*,
+            t.team_name,
+            t.team_number,
+            t.project_title,
+            s.status AS guide_status,
+            rv.decision AS review_status,
+            rv.observation AS reviewer_comment,
+            rv.score AS review_score,
+            rv.created_at AS reviewed_at,
+            rv.score_details,
+            ru.name AS reviewer_name,
+            CASE
+                WHEN rv.id IS NULL THEN 'pending'
+                ELSE 'completed'
+            END AS reviewer_status
+     FROM submissions s
+     JOIN teams t
+         ON t.id = s.team_id
+
+     LEFT JOIN (
+         SELECT r.*
+         FROM reviews r
+         INNER JOIN (
+             SELECT submission_id, MAX(id) AS max_id
+             FROM reviews
+             GROUP BY submission_id
+         ) latest
+         ON r.id = latest.max_id
+     ) rv
+         ON rv.submission_id = s.id
+
+     LEFT JOIN users ru
+         ON ru.id = rv.reviewer_id
+
+     WHERE s.team_id IN (${marks})
+     ORDER BY s.submitted_at DESC, s.id DESC`,
+    teamIds
+);
 
             // Attach files with a single query
             if (submissions.length) {
