@@ -1,95 +1,478 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reviewer Dashboard | GateTrack</title>
-    <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reviewer Dashboard | GateTrack</title>
 
-    <style>
-        .dashboard {
-            max-width: 1150px;
-            margin: 30px auto;
-            padding: 20px;
-        }
+<style>
+:root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #16213a;
+    --muted: #68768a;
+    --border: #dce3ec;
+    --brand: #0b6e8a;
+    --sidebar: #0b2540;
+}
 
-        .panel {
-            background: white;
-            padding: 22px;
-            margin: 20px 0;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px rgba(0,0,0,.07);
-        }
+html[data-theme="dark"] {
+    --bg: #0c1420;
+    --card: #142032;
+    --text: #e8eef6;
+    --muted: #a5b3c6;
+    --border: #27374d;
+    --brand: #5cc8e2;
+    --sidebar: #08111d;
+}
 
-        .table-wrapper {
-            overflow-x: auto;
-        }
+* {
+    box-sizing: border-box;
+}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 650px;
-        }
+body {
+    margin: 0;
+    font-family: "Segoe UI",Arial,sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
 
-        th, td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
+.app {
+    display: flex;
+    min-height: 100vh;
+}
 
-        th {
-            background: #f4f1fb;
-        }
+.sidebar {
+    width: 260px;
+    background: var(--sidebar);
+    color: white;
+    padding: 22px 15px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
 
-        .review-button {
-            display: inline-block;
-            padding: 9px 14px;
-            border-radius: 6px;
-            background: #5941a9;
-            color: white;
-            text-decoration: none;
-        }
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 28px;
+    color: white;
+    text-decoration: none;
+}
 
-        .message {
-            margin-top: 12px;
-            font-weight: 600;
-        }
+.profile {
+    background: rgba(255,255,255,.08);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
 
-        .error {
-            color: #b00020;
-        }
-    </style>
+.profile small {
+    color: #b8c8d8;
+    overflow-wrap: anywhere;
+}
+
+.nav-label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #8da8c1;
+    margin: 15px 10px;
+}
+
+.nav-link {
+    display: block;
+    padding: 13px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    color: #dce7f2;
+    text-decoration: none;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #17406a;
+    border-left: 3px solid #4ed5e5;
+}
+
+.logout {
+    margin-top: auto;
+    padding: 13px;
+    background: transparent;
+    color: #ffbfbf;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    padding: 18px 25px;
+    border-bottom: 1px solid var(--border);
+}
+
+select, input {
+    padding: 10px;
+    border-radius: 7px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font: inherit;
+}
+
+.content {
+    max-width: 1250px;
+    margin: auto;
+    padding: 25px;
+}
+
+.hero {
+    background: linear-gradient(120deg,#0b2540,#0b6e8a);
+    border-radius: 16px;
+    padding: 28px;
+    color: white;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    margin: 10px 0;
+}
+
+.hero p {
+    color: #cde2ed;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 20px;
+}
+
+.stat h2 {
+    color: var(--brand);
+    font-size: 30px;
+    margin: 5px 0;
+}
+
+.stat p {
+    color: var(--muted);
+    margin: 0;
+}
+
+.panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 22px;
+    border-radius: 13px;
+    margin-bottom: 22px;
+}
+
+.panel h2 {
+    margin-top: 0;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 700px;
+}
+
+th, td {
+    text-align: left;
+    padding: 13px;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filters input,
+.filters select {
+    flex: 1;
+    min-width: 160px;
+}
+
+.btn {
+    display: inline-block;
+    background: #0b6e8a;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn:hover {
+    background: #095a73;
+}
+
+.badge {
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.approved {
+    background: #dbf5e8;
+    color: #08784b;
+}
+
+.pending {
+    background: #e1edff;
+    color: #195aa0;
+}
+
+.correction {
+    background: #fff0d7;
+    color: #92520d;
+}
+
+.link {
+    display: block;
+    color: var(--brand);
+    margin-bottom: 5px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.error {
+    color: #c0152f;
+    font-weight: bold;
+}
+
+@media(max-width:800px) {
+    .app {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .content {
+        padding: 15px;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<header>
-    <div>
-        <a href="index.html" class="nav-brand"><b>🎓 GateTrack</b></a>
-        <small>Reviewer Dashboard</small>
+<div class="app">
+
+<aside class="sidebar">
+
+    <a href="index.html" class="logo">
+        🎓 GateTrack
+    </a>
+
+    <div class="profile">
+        <strong id="reviewerName">Reviewer</strong><br>
+        <small id="reviewerEmail">Loading...</small>
     </div>
 
-    <button type="button" id="logoutButton">Logout</button>
+    <div class="nav-label">REVIEWER WORKSPACE</div>
+
+    <nav>
+        <a href="#overview" class="nav-link active" data-page="overview">
+            ▦ Overview
+        </a>
+
+        <a href="#teams" class="nav-link" data-page="teams">
+            👥 Assigned Teams
+        </a>
+
+        <a href="#submissions" class="nav-link" data-page="submissions">
+            📄 Project Submissions
+        </a>
+
+        <a href="#evaluations" class="nav-link" data-page="evaluations">
+            ✓ Pending Evaluations
+        </a>
+    </nav>
+
+    <button id="logout" type="button" class="logout">
+        ⇥ Logout
+    </button>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <strong>Academic Year 2026–27</strong>
+
+    <select id="themeSelect" aria-label="Theme">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+    </select>
 </header>
 
-<main class="dashboard">
+<div class="content">
 
-    <h1>Reviewer Dashboard</h1>
-    <p id="welcomeText">Loading reviewer information...</p>
+<div class="hero">
 
-    <section class="panel">
-        <h2>Assigned Projects</h2>
-        <p>
-            View the projects assigned to you for evaluation.
-            Only submissions approved by the guide should be evaluated.
-        </p>
+    <span>Reviewer Dashboard</span>
+
+    <h1 id="welcome">Welcome, Reviewer</h1>
+
+    <p>
+        Evaluate assigned projects after guide approval.
+    </p>
+
+</div>
+
+<p id="globalMessage" role="status"></p>
+
+<section id="overview" class="page active">
+
+    <div class="stats">
+
+        <div class="stat">
+            <h2 id="totalTeams">0</h2>
+            <p>Assigned Teams</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="totalSubmissions">0</h2>
+            <p>Assigned Submissions</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="pendingEvaluations">0</h2>
+            <p>Ready for Evaluation</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="completedEvaluations">0</h2>
+            <p>Reviewed Submissions</p>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Submissions Awaiting Evaluation</h2>
+
+        <p>Only submissions approved by the guide appear here.</p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Team</th>
+                        <th>Project Title</th>
+                        <th>Gate</th>
+                        <th>Guide Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="overviewTable"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="teams" class="page">
+
+    <div class="panel">
+
+        <h2>My Assigned Teams</h2>
 
         <div class="table-wrapper">
             <table>
                 <thead>
                     <tr>
                         <th>Team Theme</th>
+                        <th>Team Number</th>
                         <th>Project Title</th>
+                        <th>Guide</th>
+                    </tr>
+                </thead>
+
+                <tbody id="teamsTable"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="submissions" class="page">
+
+    <div class="panel">
+
+        <h2>Assigned Project Submissions</h2>
+
+        <div class="filters">
+
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search team, project, gate..."
+            >
+
+            <select id="statusFilter">
+                <option value="all">All Guide Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="correction">Correction</option>
+            </select>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Team</th>
+                        <th>Project</th>
                         <th>Gate</th>
                         <th>Guide Status</th>
                         <th>Review Status</th>
@@ -98,207 +481,425 @@
                     </tr>
                 </thead>
 
-                <tbody id="reviewTable">
+                <tbody id="submissionsTable"></tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section id="evaluations" class="page">
+
+    <div class="panel">
+
+        <h2>Pending Evaluations</h2>
+
+        <p>Guide-approved submissions waiting for reviewer evaluation.</p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
                     <tr>
-                        <td colspan="7">Loading assigned projects...</td>
+                        <th>Team</th>
+                        <th>Project</th>
+                        <th>Gate</th>
+                        <th>Evaluate</th>
                     </tr>
-                </tbody>
+                </thead>
+
+                <tbody id="evaluationsTable"></tbody>
             </table>
         </div>
 
-        <p id="loadMessage" class="message"></p>
-    </section>
+    </div>
 
+</section>
+
+</div>
 </main>
-
-<footer>
-    <p>© 2026 GateTrack — Academic Project Approval and Review System</p>
-</footer>
+</div>
 
 <script>
-    const token = sessionStorage.getItem("token");
-    const savedUser = sessionStorage.getItem("user");
-    const user = JSON.parse(savedUser || "{}");
+const token = sessionStorage.getItem("token");
 
-    if (!token || !savedUser || user.role !== "reviewer") {
-        alert("Please login using your reviewer account.");
-        window.location.href = "login.html";
+let user = {};
+
+try {
+    user = JSON.parse(sessionStorage.getItem("user") || "{}");
+} catch (error) {
+    user = {};
+}
+
+if (!token || user.role !== "reviewer") {
+    window.location.replace("login.html");
+}
+
+const API = "/api";
+
+let teams = [];
+let submissions = [];
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
+}
+
+function badge(value) {
+    const status = String(value || "pending").toLowerCase();
+
+    let cls = "pending";
+
+    if (status === "approved" || status === "completed") {
+        cls = "approved";
     }
 
-    document.getElementById("welcomeText").textContent =
-        "Welcome, " + (user.name || "Reviewer") + "!";
+    if (status === "correction") {
+        cls = "correction";
+    }
 
-    document.getElementById("logoutButton").addEventListener("click", () => {
-        sessionStorage.removeItem("token");
-        sessionStorage.removeItem("user");
-        window.location.href = "login.html";
+    return `<span class="badge ${cls}">${escapeHTML(status)}</span>`;
+}
+
+function guideStatus(item) {
+    return String(
+        item.guide_status || item.status || "pending"
+    ).toLowerCase();
+}
+
+function canEvaluate(item) {
+    return guideStatus(item) === "approved" &&
+        !item.review_status;
+}
+
+function evaluateButton(item) {
+    if (item.review_status) {
+        return "Already reviewed";
+    }
+
+    if (guideStatus(item) !== "approved") {
+        return "Waiting for guide";
+    }
+
+    return `
+        <a class="btn"
+           href="review-sheet.html?submissionId=${encodeURIComponent(item.id)}">
+           Evaluate
+        </a>
+    `;
+}
+
+document.getElementById("reviewerName").textContent =
+    user.name || "Reviewer";
+
+document.getElementById("reviewerEmail").textContent =
+    user.email || "";
+
+document.getElementById("welcome").textContent =
+    "Welcome back, " + (user.name || "Reviewer");
+
+// Logout
+document.getElementById("logout").onclick = () => {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    location.href = "login.html";
+};
+
+// Theme
+const themeSelect = document.getElementById("themeSelect");
+
+themeSelect.onchange = () => {
+    document.documentElement.dataset.theme = themeSelect.value;
+    localStorage.setItem("gatetrack_theme", themeSelect.value);
+};
+
+const savedTheme = localStorage.getItem("gatetrack_theme");
+
+if (["light", "dark"].includes(savedTheme)) {
+    themeSelect.value = savedTheme;
+    document.documentElement.dataset.theme = savedTheme;
+}
+
+// Sidebar navigation
+function showPage(name) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.toggle("active", page.id === name);
     });
 
-    const reviewTable = document.getElementById("reviewTable");
-    const loadMessage = document.getElementById("loadMessage");
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.classList.toggle("active", link.dataset.page === name);
+    });
+}
 
-    function addCell(row, value) {
-        const cell = document.createElement("td");
+document.querySelectorAll(".nav-link").forEach(link => {
+    link.addEventListener("click", () => showPage(link.dataset.page));
+});
 
-        cell.textContent =
-            value === null || value === undefined || value === ""
-                ? "—"
-                : value;
-
-        row.appendChild(cell);
-        return cell;
-    }
-
-    // Open or download a submitted document (the server needs the login token)
-    async function openFile(submissionId, file) {
-        const isPdf = /\.pdf$/i.test(file.original_name);
-        const popup = isPdf ? window.open("", "_blank") : null;
-
-        try {
-            const response = await fetch(
-                "/api/submissions/" + encodeURIComponent(submissionId) +
-                "/files/" + encodeURIComponent(file.id),
-                { headers: { "Authorization": "Bearer " + token } }
-            );
-
-            if (!response.ok) {
-                let text = "Could not open the document";
-                try { text = (await response.json()).message || text; } catch (e) {}
-                throw new Error(text);
+// Download submitted documents
+async function openFile(submissionId, file) {
+    try {
+        const response = await fetch(
+            API + "/submissions/" +
+            encodeURIComponent(submissionId) +
+            "/files/" +
+            encodeURIComponent(file.id),
+            {
+                headers: {
+                    Authorization: "Bearer " + token
+                }
             }
+        );
 
-            const url = URL.createObjectURL(await response.blob());
-
-            if (popup) {
-                popup.location = url;   // PDF opens in a new tab
-            } else {
-                const link = document.createElement("a");   // Word / PowerPoint / ZIP download
-                link.href = url;
-                link.download = file.original_name;
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-            }
-
-            setTimeout(() => URL.revokeObjectURL(url), 60000);
-
-        } catch (error) {
-            if (popup) popup.close();
-            alert(error.message);
+        if (!response.ok) {
+            throw new Error("Unable to open document");
         }
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = file.original_name;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+function filesCell(item) {
+    const container = document.createElement("div");
+
+    const files = Array.isArray(item.files) ? item.files : [];
+
+    if (!files.length) {
+        container.textContent = "—";
+        return container;
     }
 
-    function addFilesCell(row, item) {
-        const cell = document.createElement("td");
-        const files = Array.isArray(item.files) ? item.files : [];
+    files.forEach(file => {
+        const link = document.createElement("a");
 
-        if (!files.length) cell.textContent = "\u2014";
+        link.href = "#";
+        link.className = "link";
+        link.textContent = file.original_name;
 
-        files.forEach(file => {
-            const link = document.createElement("a");
-            link.href = "#";
-            link.textContent = file.original_name;
-            link.style.display = "block";
-            link.addEventListener("click", event => {
-                event.preventDefault();
-                openFile(item.id, file);
-            });
-            cell.appendChild(link);
+        link.onclick = event => {
+            event.preventDefault();
+            openFile(item.id, file);
+        };
+
+        container.appendChild(link);
+    });
+
+    return container;
+}
+
+function renderOverview() {
+    const ready = submissions.filter(canEvaluate);
+
+    document.getElementById("totalTeams").textContent =
+        teams.length;
+
+    document.getElementById("totalSubmissions").textContent =
+        submissions.length;
+
+    document.getElementById("pendingEvaluations").textContent =
+        ready.length;
+
+    document.getElementById("completedEvaluations").textContent =
+        submissions.filter(item => Boolean(item.review_status)).length;
+
+    const table = document.getElementById("overviewTable");
+
+    table.innerHTML = "";
+
+    ready.forEach(item => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHTML(item.team_name)}</td>
+            <td>${escapeHTML(item.project_title)}</td>
+            <td>${escapeHTML(item.gate)}</td>
+            <td>${badge(guideStatus(item))}</td>
+            <td>${evaluateButton(item)}</td>
+        `;
+
+        table.appendChild(row);
+    });
+
+    if (!ready.length) {
+        table.innerHTML =
+            '<tr><td colspan="5">No evaluations pending.</td></tr>';
+    }
+}
+
+function renderTeams() {
+    const table = document.getElementById("teamsTable");
+    table.innerHTML = "";
+
+    teams.forEach(team => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHTML(team.team_name)}</td>
+            <td>${escapeHTML(team.team_number)}</td>
+            <td>${escapeHTML(team.project_title)}</td>
+            <td>${escapeHTML(team.guide_name)}</td>
+        `;
+
+        table.appendChild(row);
+    });
+
+    if (!teams.length) {
+        table.innerHTML =
+            '<tr><td colspan="4">No teams assigned.</td></tr>';
+    }
+}
+
+function renderSubmissions(list = submissions) {
+    const table = document.getElementById("submissionsTable");
+
+    table.innerHTML = "";
+
+    list.forEach(item => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHTML(item.team_name)}</td>
+            <td>${escapeHTML(item.project_title)}</td>
+            <td>${escapeHTML(item.gate)}</td>
+            <td>${badge(guideStatus(item))}</td>
+            <td>${badge(item.review_status || "pending")}</td>
+            <td></td>
+            <td>${evaluateButton(item)}</td>
+        `;
+
+        row.children[5].appendChild(filesCell(item));
+
+        table.appendChild(row);
+    });
+
+    if (!list.length) {
+        table.innerHTML =
+            '<tr><td colspan="7">No submissions found.</td></tr>';
+    }
+}
+
+function renderEvaluations() {
+    const table = document.getElementById("evaluationsTable");
+
+    table.innerHTML = "";
+
+    const ready = submissions.filter(canEvaluate);
+
+    ready.forEach(item => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHTML(item.team_name)}</td>
+            <td>${escapeHTML(item.project_title)}</td>
+            <td>${escapeHTML(item.gate)}</td>
+            <td>${evaluateButton(item)}</td>
+        `;
+
+        table.appendChild(row);
+    });
+
+    if (!ready.length) {
+        table.innerHTML =
+            '<tr><td colspan="4">No pending evaluations.</td></tr>';
+    }
+}
+
+// Search and filter
+function filterSubmissions() {
+    const search = document.getElementById("searchInput")
+        .value.toLowerCase();
+
+    const statusFilter = document.getElementById("statusFilter").value;
+
+    const filtered = submissions.filter(item => {
+        const text = [
+            item.team_name,
+            item.project_title,
+            item.gate
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = text.includes(search);
+
+        const matchesStatus =
+            statusFilter === "all" ||
+            guideStatus(item) === statusFilter;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    renderSubmissions(filtered);
+}
+
+document.getElementById("searchInput").addEventListener(
+    "input",
+    filterSubmissions
+);
+
+document.getElementById("statusFilter").addEventListener(
+    "change",
+    filterSubmissions
+);
+
+// Load API data
+async function loadReviewerDashboard() {
+    const message = document.getElementById("globalMessage");
+
+    try {
+        const response = await fetch(API + "/dashboard", {
+            headers: {
+                Authorization: "Bearer " + token
+            }
         });
 
-        row.appendChild(cell);
-    }
+        const result = await response.json();
 
-    async function loadReviewerDashboard() {
-        reviewTable.innerHTML = "";
-        loadMessage.textContent = "";
-
-        try {
-            const response = await fetch("/api/dashboard", {
-                method: "GET",
-                headers: {
-                    "Authorization": "Bearer " + token
-                }
-            });
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    result.message || "Unable to load reviewer dashboard"
-                );
-            }
-
-            const data = result.data || result.dashboard || result;
-            const submissions = data.submissions || data.reviews || [];
-
-            if (!Array.isArray(submissions) || submissions.length === 0) {
-                reviewTable.innerHTML =
-                    '<tr><td colspan="7">No assigned projects found.</td></tr>';
-                return;
-            }
-
-            submissions.forEach(item => {
-                const row = document.createElement("tr");
-
-                addCell(row,
-                    item.team_name || item.teamName || item.team_number || "—"
-                );
-
-                addCell(row,
-                    item.project_title || item.projectTitle || "—"
-                );
-
-                addCell(row,
-                    item.gate || item.gate_name || "—"
-                );
-
-                const guideStatus =
-                    item.guide_status || item.guide_decision ||
-                    item.status || "Pending";
-
-                addCell(row, guideStatus);
-
-                addCell(row,
-                    item.review_status || item.review_decision || "Not reviewed"
-                );
-
-                addFilesCell(row, item);
-
-                const actionCell = document.createElement("td");
-
-                const guideApproved =
-                    String(guideStatus).toLowerCase() === "approved";
-
-                if (guideApproved) {
-                    const button = document.createElement("a");
-
-                    button.className = "review-button";
-                    button.textContent = "Evaluate";
-
-                    button.href =
-                        "review-sheet.html?submissionId=" +
-                        encodeURIComponent(item.id || item.submission_id || "");
-
-                    actionCell.appendChild(button);
-                } else {
-                    actionCell.textContent = "Waiting for guide approval";
-                }
-
-                row.appendChild(actionCell);
-                reviewTable.appendChild(row);
-            });
-
-        } catch (error) {
-            reviewTable.innerHTML =
-                '<tr><td colspan="7">Could not load assigned projects.</td></tr>';
-
-            loadMessage.textContent = error.message;
-            loadMessage.className = "message error";
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Unable to load reviewer dashboard"
+            );
         }
-    }
 
-    loadReviewerDashboard();
+        const data = result.data || result.dashboard || result;
+
+        teams = Array.isArray(data.teams) ? data.teams : [];
+
+        submissions = Array.isArray(data.submissions)
+            ? data.submissions : [];
+
+        renderOverview();
+        renderTeams();
+        renderSubmissions();
+        renderEvaluations();
+
+        message.textContent = "";
+
+    } catch (error) {
+        message.textContent = error.message;
+        message.className = "error";
+    }
+}
+
+loadReviewerDashboard();
 </script>
 
 </body>
